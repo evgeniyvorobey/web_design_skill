@@ -23,7 +23,7 @@ If deeper detail is needed during a task, load only the relevant references:
 - `skill/templates.md` for output skeletons
 - `docs/workflow.md` for the full internal workflow and universal review lenses
 - `docs/clarification-policy.md` for deciding when to ask questions vs proceed with assumptions
-- `docs/judged-mode.md` for `/web-design-skill --judge` orchestration with an independent judge pass
+- `docs/judged-mode.md` for `/web-design-skill --judge` orchestration with an independent judge pass, judge packets (390px and 1440px screenshots plus code), pairwise comparison against the previous version, and the three judges (Sonnet subagent, Codex, the owner)
 - `docs/principles.md` for durable web design principles
 - `docs/guardrails.md` for hard safety, evidence, accessibility, and convention constraints
 - `docs/sources.md` for the source hierarchy and canonical URLs

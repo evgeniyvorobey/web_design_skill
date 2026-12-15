@@ -228,6 +228,19 @@ def run_release_checks() -> None:
         [
             sys.executable,
             "scripts/run_rubric_judge.py",
+            "--include-expected",
+            "--judge-command",
+            oracle_command,
+        ],
+    )
+    run_step(
+        "Pairwise judge oracle self-test (both orders)",
+        [
+            sys.executable,
+            "scripts/judge_pair.py",
+            "--all-fixtures",
+            "--code-only",
+            "--include-expected",
             "--judge-command",
             oracle_command,
         ],

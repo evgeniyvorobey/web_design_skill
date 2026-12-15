@@ -1,0 +1,7 @@
+{
+  "schema_version": "judge-pair-fixture/v1",
+  "id": "pair-salon-contrast",
+  "better": "a",
+  "floor": {"a": [], "b": ["contrast: body text #A3A3A3 on white is about 2.5:1, below 4.5:1"]},
+  "reason": "Identical pages except body text colour and table rules. B sets body text to #A3A3A3 on white (about 2.5:1), a Floor failure, so A is better whatever the craft."
+}

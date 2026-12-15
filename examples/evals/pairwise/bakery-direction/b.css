@@ -1,0 +1,19 @@
+body{margin:0;background:#fff;color:#1d1a17;font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+.band{background:#5A3A22;color:#fff}
+nav{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;max-width:1100px;margin:0 auto;padding:18px 20px}
+nav a{color:#fff}
+.sign{font:700 28px/1 "Avenir Next Condensed","Arial Narrow",sans-serif;text-decoration:none;margin-right:auto}
+.hero{max-width:1100px;margin:0 auto;padding:48px 20px 64px}
+h1{font:700 clamp(38px,6vw,68px)/1.02 "Avenir Next Condensed","Arial Narrow",sans-serif;max-width:14ch;margin:0 0 16px}
+.hero p{max-width:52ch;font-size:19px}
+.btn{display:inline-block;background:#1F4E79;color:#fff;padding:14px 22px;border-radius:4px;text-decoration:none;font-weight:600}
+.band .btn{background:#fff;color:#1F4E79}
+main{max-width:1100px;margin:0 auto;padding:0 20px}
+section{margin:56px 0}
+h2{font:700 32px/1.1 "Avenir Next Condensed","Arial Narrow",sans-serif;color:#5A3A22}
+.shelf{list-style:none;padding:0;border-top:2px solid #5A3A22}
+.shelf li{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid #d6cfc8}
+.shelf span{color:#4a4440}
+a:focus-visible{outline:3px solid #1F4E79;outline-offset:2px}
+.band a:focus-visible{outline-color:#fff}
+footer p{max-width:1100px;margin:0 auto;padding:24px 20px}
