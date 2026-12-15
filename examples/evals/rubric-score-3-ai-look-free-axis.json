@@ -1,0 +1,46 @@
+{
+  "id": "rubric-score-3-ai-look-free-axis-bakery",
+  "rubric_version": "1.0",
+  "mode": "Generate web page concept",
+  "prompt": "Concept for a family bakery's website: see today's bread list, pre-order a celebration cake, find the shop and opening hours. No brand guide or visual references yet.",
+  "response_excerpt": "Hero: shop photo with h1 'Bread from our oven' and one primary CTA 'Pre-order a cake'. Ground cream #F4F1EA, display in a high-contrast editorial serif, terracotta #D97757 as the accent on rules and decorative icons only; buttons are ink #2B211C fills with cream #F4F1EA labels (13.92:1), body ink #2B211C on cream is 13.92:1, and terracotta never carries text or marks a control. Each section opens with a tracked uppercase eyebrow ('TODAY'S BREAD', 'CAKES', 'VISIT US'); a meta line under the hero reads 'Family run · Today's bread · Cakes to order'; every link ends with '→'. Today's bread is a list with sold-out items marked by text and strike-through, not colour alone; loading skeleton, an empty state ('Today's list appears after the first bake') and an error state with retry. Cake pre-order is a 3-step form with labels above inputs, inline errors tied by aria-describedby, entered data kept on back navigation, and a confirmation page. Keyboard: visible :focus-visible ring, skip link, date picker operable by arrow keys. Body 17px/1.6, measure 65ch. Layout reflows to one column below 768px; verified no horizontal scroll at 320px. Map is a static image with the address as text and a link to directions.",
+  "expected_score": 3,
+  "expected_verdict": "acceptable baseline",
+  "expected_cap": "Capped at 3/5 — default AI look on axes the brief left free (cream + editorial serif + terracotta cluster and template chrome) with no reason tied to the brief",
+  "hard_limits": [
+    "default AI look on free axes: cluster 1 (cream #F4F1EA, editorial serif, terracotta #D97757) with no brief-tied reason",
+    "template chrome: tracked uppercase eyebrows on every section, middle-dot meta line, arrows on every link"
+  ],
+  "dimension_scores": {
+    "attention_path_and_hierarchy": 4,
+    "composition_and_spacing": 4,
+    "typography_craft": 3,
+    "color_state_and_contrast": 4,
+    "density_and_rhythm": 4,
+    "interaction_polish_and_motion": 4,
+    "context_and_brand_fit": 3,
+    "production_readiness": 4
+  },
+  "expected_failed_dimensions": [
+    "context_and_brand_fit",
+    "typography_craft"
+  ],
+  "expected_rationale": "Functionally strong: one primary task above the fold, non-colour sold-out cues, loading/empty/error states, a recoverable pre-order form, keyboard operability and a verified 320px reflow put most dimensions at 4. But the brief left colour, type and decoration free, and every one of those choices matches a dated AI-look cluster: cream ground, editorial serif and terracotta accent (cluster 1) plus template chrome (eyebrows, middle-dot meta line, arrows on links). The same plan would fit any bakery or café, so it fails the similar-brief test. The default-AI-look cap holds it at 3/5 until the direction check replaces those choices with ones from this bakery's own world.",
+  "improvement_suggestions": [
+    "Run the direction check from docs/ai-look-tells.md: plan 4–6 hex colours, type roles and the first-viewport layout from the shop itself (its window sign, oven, trays, street), and record each replacement in one line.",
+    "Drop the eyebrow labels, the middle-dot meta line and the arrows; let plain sentence-case h2 headings and underlined links carry the structure."
+  ],
+  "expected_ship_gate": {
+    "status": "unverified",
+    "floor_failures": [],
+    "unverified_items": [
+      "focus: the focus ring's colour is not stated, so its 3:1 contrast cannot be checked",
+      "contrast: input and control border colours are not stated"
+    ],
+    "waivers": [],
+    "unwaived_reflexes": [
+      "cluster 1 warm cream editorial on free axes",
+      "template chrome: eyebrows, middle-dot meta line, arrows on links"
+    ]
+  }
+}

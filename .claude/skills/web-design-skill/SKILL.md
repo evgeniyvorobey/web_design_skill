@@ -3,7 +3,7 @@ name: web-design-skill
 description: Generate, review, and structure website UI/UX decisions for responsive web (desktop, tablet, mobile-web), marketing/landing pages, and web apps. Use when you want to invoke the web design workflow directly in Claude Code with /web-design-skill.
 argument-hint: "[--judge] [task / page / flow]"
 disable-model-invocation: true
-version: 1.5.0
+version: 1.6.0
 ---
 
 # Website Design Skill
@@ -31,6 +31,7 @@ When invoked:
    - `${CLAUDE_SKILL_DIR}/../../../docs/golden-examples.md`
    - `${CLAUDE_SKILL_DIR}/../../../docs/synthetic-case-studies.md`
    - `${CLAUDE_SKILL_DIR}/../../../docs/domain-packs/index.md`
+   - `${CLAUDE_SKILL_DIR}/../../../docs/ai-look-tells.md`
    - `${CLAUDE_SKILL_DIR}/../../../docs/weaknesses.md`
    - `${CLAUDE_SKILL_DIR}/../../../docs/inspiration-sources.md`
    - `${CLAUDE_SKILL_DIR}/../../../docs/visual-benchmark-playbooks.md`

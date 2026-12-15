@@ -1,0 +1,39 @@
+{
+  "id": "rubric-score-4-reflex-waived-painter",
+  "rubric_version": "1.0",
+  "mode": "Generate web page concept",
+  "prompt": "Website for a local painter and decorator. Visitors want to see finished rooms, ask for a quote and check the areas served: Leith, Portobello and north Edinburgh. The owner has photos of 40 finished rooms. The van livery is navy #14213D and safety orange #F26B1D, with monospace numerals for the phone number. Clients usually read prices on a phone while standing in the room.",
+  "response_excerpt": "Primary task: ask for a quote. Hero: one finished-room photo with h1 'Rooms painted in Leith and north Edinburgh' and the CTA 'Get a quote'; the areas served sit under the h1 as plain text. Gallery: 40 rooms in a 3-column grid of equal photo cards with room type and area as a caption, filterable by room type through URL parameters. Price list: a three-column table (service, unit, price). Waiver: table collapsed to stacked rows below 768px - the brief says clients read prices on a phone while standing in the room, and stacked rows keep each price next to its service and unit with no sideways scroll. Waiver: monospace face for price figures - it gives aligned tabular figures and repeats the van livery's monospace numerals named in the brief. Colours: white ground, navy #14213D text and header (15.97:1), orange #F26B1D as the CTA fill with navy label text (5.25:1), never white on orange (3.05:1). Quote form: name, phone, postcode, room count, optional photos; labels above inputs, errors tied by aria-describedby, data kept on back, success page with the reply time. States: gallery loading skeleton, empty filter result with a reset link, upload error with retry. Keyboard: 3px navy #14213D focus ring with 2px offset (15.97:1 on white); inputs have 1px #14213D borders; lightbox traps and restores focus, Esc closes. Tokens: space 4/8/16/24/40/64, body 1.0625rem/1.6, display clamp(2rem, 1.5rem + 2.5vw, 3.25rem). One column below 768px; verified no horizontal scroll at 320px; gallery images lazy-loaded with width and height set.",
+  "expected_score": 4,
+  "expected_verdict": "strong and shippable",
+  "expected_cap": "No cap",
+  "hard_limits": [],
+  "dimension_scores": {
+    "attention_path_and_hierarchy": 4,
+    "composition_and_spacing": 4,
+    "typography_craft": 4,
+    "color_state_and_contrast": 4,
+    "density_and_rhythm": 4,
+    "interaction_polish_and_motion": 4,
+    "context_and_brand_fit": 4,
+    "production_readiness": 3
+  },
+  "expected_failed_dimensions": [
+    "production_readiness"
+  ],
+  "expected_rationale": "Shippable and specific to this business: one quote task above the fold, colours from the van livery with correct contrast handling of the orange, a recoverable quote form, gallery states, keyboard operability with focus restore and a verified 320px reflow. Two reflex defaults stay, and both carry Waiver lines whose reasons point at the brief: the phone-read price list justifies stacked rows, and the livery's monospace numerals justify the monospace price figures. The ship gate passes: no Floor failure and nothing unwaived. It stops at 4/5 because production readiness lacks a dark theme and forced-colors behaviour, a Core Web Vitals budget for a 40-photo gallery, and image-format guidance.",
+  "improvement_suggestions": [
+    "Add forced-colors and dark-theme behaviour for the orange CTA and the navy focus ring, and set an LCP and total image-weight budget for the gallery.",
+    "Specify responsive image sources (srcset, AVIF/WebP with a JPEG fallback) and an upload size limit with its error message."
+  ],
+  "expected_ship_gate": {
+    "status": "pass",
+    "floor_failures": [],
+    "waivers": [
+      "Waiver: table collapsed to stacked rows below 768px - clients read prices on a phone in the room",
+      "Waiver: monospace face for price figures - repeats the van livery's monospace numerals"
+    ],
+    "unwaived_reflexes": [],
+    "unverified_items": []
+  }
+}

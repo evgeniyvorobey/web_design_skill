@@ -84,6 +84,7 @@ Prevention:
 - consult `docs/patterns-catalog.md` for pattern-level decisions
 - state why the chosen pattern fits the task better than the plausible alternative
 - in reviews, check whether the current pattern is solving the right problem
+- for the visual direction itself (palette, type, layout form), apply #13 *Default AI look*
 
 ### 4. Aesthetic laundering
 
@@ -227,19 +228,38 @@ Prevention:
 - keep theory only when it changes a decision
 - make next actions concrete, observable, and tied to missing information or validation
 
+### 13. Default AI look
+
+Trigger:
+- the brief leaves the visual direction open (no brand guide, no reference, "make it look good")
+- a familiar page type for a small business: salon, café, bakery, studio, consultancy, SaaS landing
+
+Failure signals:
+- the palette, type or layout form matches a cluster in `docs/ai-look-tells.md` (cream + editorial serif + clay accent; near-black + one acid accent; broadsheet; SaaS card kit; template chrome) on an axis the brief did not fix
+- tracked ALL-CAPS eyebrows above every heading, `→` on every link, middle-dot meta strings, monospace data labels
+- interface text that describes the stack, permanent states shown as "Live" or "Verified", hype copy instead of literal labels
+- the same direction plan would fit any other business of the same kind (similar-brief test)
+- one default is swapped for its neighbour (second-order default): "not purple" becomes cream editorial
+
+Prevention:
+- run the direction check in `docs/ai-look-tells.md`: write a 4–6 colour, type, layout and principles plan, compare it against the brief and the clusters, record each revision in one line, then build
+- take replacements from the subject's own world (materials, signage, tools, place, trade vocabulary), not from another generic lane
+- if the brief asks for a look that matches a cluster, follow the brief and name it as the source; it is not a tell
+- do not over-correct: removing tells without a positive idea leaves the page inert (see the inert-page test in `docs/design-quality.md`)
+
 ---
 
 ## Mode risk map
 
 | Mode | Most likely weaknesses | Required prevention |
 |------|------------------------|---------------------|
-| A. Page concept | generic artifact, first-idea bias, weak design-quality calibration | singular task, hierarchy order, states, alternatives, quality calibration |
+| A. Page concept | generic artifact, first-idea bias, default AI look, weak design-quality calibration | singular task, hierarchy order, states, alternatives, direction check, quality calibration |
 | B. User flow | happy-path-only design, responsive flattening, invented business rules | end-to-end success path, URL/back-forward behavior, failure/recovery paths, assumptions |
 | C. UI spec | weak handoff, template completion, responsive flattening | concrete states, behavior rules, tokens/values, breakpoint + browser implementation notes |
 | D. Review | visual overclaim, severity-by-taste, no strengths | D sub-case, evidence limits, user-impact severity, actionable fixes |
 | E. Typography/spacing | aesthetic laundering, weak buildability, accessibility afterthought | type roles, numeric scale, fluid scaling, target-size implications |
 | F. Rationale/handoff | reverse-engineered rationale, fake validation, weak implementation notes | decisions with alternatives, validation method/metric, engineering concerns |
-| G. Marketing/CRO | aesthetic laundering, evidence overreach, performance ignored | single CTA + hierarchy, specific proof, Core Web Vitals, mechanisms not lift % |
+| G. Marketing/CRO | aesthetic laundering, default AI look, evidence overreach, performance ignored | single CTA + hierarchy, direction check, specific proof, Core Web Vitals, mechanisms not lift % |
 
 ---
 
@@ -250,6 +270,7 @@ Before returning any response, silently answer:
 - What weakness is this task most likely to trigger?
 - Did I make any claim that the input does not support?
 - Did I choose a pattern, density, or visual direction because it is familiar rather than because it fits?
+- On every visual axis the brief left free, did the direction check in `docs/ai-look-tells.md` replace any default AI-look cluster with a choice tied to this brief?
 - Did I define the states and recovery paths the artifact needs?
 - Did I separate facts, assumptions, recommendations, and unverifiable items?
 - Would a designer or engineer know what to change, build, or validate next?

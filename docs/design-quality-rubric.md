@@ -104,11 +104,76 @@ Apply these caps before calculating the final score:
 - Responsive flattening caps responsive outputs at **3/5** in its milder form — the same layout poured into every breakpoint with no behavior change, or hover/`:focus-visible` operability ignored, while the layout still reflows. The **severe** form — no working 320px reflow (two-dimensional scrolling) — is a P1 weakness and caps at **2/5** (per the P1 rule above), not 3/5.
 - Keyboard inoperability — focus not visible, focus lost on route/overlay change, a modal without focus trap + restore, or actions reachable only by hover — caps at **2/5** until fixed.
 - An inert screen — competent on all dimensions but failing the inert-screen test in `docs/design-quality.md` — caps at **3/5** with an upside note (not a quiet 4/5) until it carries at least one owned distinctive asset or a justified signature moment.
+- A default AI look — a cluster or template chrome from `docs/ai-look-tells.md` on a visual axis the brief left free, with no reason tied to the brief — limits `context_and_brand_fit` to 3 and caps the design at **3/5** until the direction check replaces it. A look the brief asked for is not a tell and has no effect on the score.
+
+---
+
+## Gate tiers: Floor, Reflex, Finish
+
+The score says how strong a design is. The **ship gate** says whether it may ship at all. The gate runs beside the score and does not change it: every cap above still applies as written.
+
+Check the tiers in this order.
+
+### Floor — never waived
+
+A Floor failure sets `ship_gate: blocked` at any score. No waiver, brief or deadline lifts it; only a fix does.
+
+| Floor item | Fails when | Reference |
+|------------|-----------|-----------|
+| Contrast | text below 4.5:1 (3:1 for large text); focus indicators, control boundaries or meaningful graphics below 3:1 | WCAG 1.4.3, 1.4.11 |
+| Focus | keyboard focus is not visible or is hidden behind sticky UI, is lost on route or overlay change, or is trapped | WCAG 2.4.7, 2.4.11, 2.4.3, 2.1.2 |
+| Reduced motion | parallax, auto-advance, scroll-linked or looping motion still runs under `prefers-reduced-motion: reduce`, or auto-advancing content has no pause control | WCAG 2.2.2; 2.3.3 (AAA, held here as this skill's floor); [`motion-and-animation.md`](motion-and-animation.md) |
+| Invented facts | any business fact that no input supplied, presented as real — for example reviews, ratings, client counts, awards, certifications, prices, opening hours, founding year, service areas, statistics or credentials | weakness #5 *Evidence overreach* |
+| Broken phone layout | horizontal scroll, clipped or overlapping content, or an unreachable primary action at 390px or 320px | WCAG 1.4.10; [`rendered-output-qa.md`](rendered-output-qa.md) |
+
+Evidence rules:
+
+- A placeholder that is visibly marked as one (for example "sample review — replace before launch") is not an invented fact in a concept. It blocks the ship gate only if it reaches the built page.
+- A text-only draft (concept, spec, handoff) is gated on what it specifies. It **passes** a Floor item when it states a compliant value or behaviour (a contrast ratio, a focus-ring colour and width, a reduced-motion behaviour, a 390px/320px layout rule). It **fails** the item when it states a failing value or behaviour. It is **unverified** on the item when it says nothing that settles it — for example no focus-ring or input-border colour. A text-only `pass` means "specified correctly"; the built page still needs rendered QA.
+- A built or rendered artifact passes a Floor item only on a tool check: axe-core and sampled contrast, the focus walk, a render under reduced motion, and the 390px and 320px sweep. An unrun check leaves the item unverified.
+- The gate status is `blocked` if any item fails, otherwise `unverified` if any item is unverified, otherwise `pass`. Name every unverified item. Never report `pass` on missing evidence.
+
+A Floor failure is also a hard fail condition in the eval scoring of [`evals.md`](evals.md) (for example the Mode G "hero spectacle that fails contrast, reduced-motion, or LCP"). The 1–5 score still records the craft, so a reviewer sees both how good the design is and that it cannot ship.
+
+### Reflex — waived only on the record
+
+Reflex items are the model's habitual defaults: the AI-look clusters and copy tells in [`ai-look-tells.md`](ai-look-tells.md), and the pattern reflexes of weakness #3 *First-idea bias* (desktop hamburger, carousel hero, card grid for content of unequal weight, modal for page-sized content, accordion hiding the primary content, desktop table collapsed to phone cards by habit).
+
+A reflex item may stay only with a recorded waiver line in the response:
+
+```text
+Waiver: <default> — <reason tied to the brief, the content or the audience>
+```
+
+- The reason must point at this brief. "Modern", "clean", "users expect it" or "looks premium" are not reasons.
+- A look the brief asked for needs no waiver: the brief wins, and it is not a reflex.
+- An unwaived reflex item does not block the ship gate. It is reported as a finding and scored through the existing rules (the default-AI-look cap above, weakness #3).
+
+### Finish — the rubric
+
+The eight dimensions and the caps above. Finish is where the score comes from.
+
+### Gate output
+
+Report the gate next to the score:
+
+```text
+Ship gate: pass | blocked | unverified
+Floor failures: [item — evidence], or none
+Unverified items: [Floor item — what is missing], or none
+Waivers: [Waiver lines], or none
+Unwaived reflexes: [item], or none
+```
+
+In judge JSON the same data sits under an optional `ship_gate` object: `status`, `floor_failures`, `unverified_items`, `waivers`, `unwaived_reflexes`.
+
+The tier model and the five Floor categories are adapted from Hallmark 2.0 (MIT); the thresholds, WCAG mapping, evidence rules and waiver format are this skill's own. See [`../THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md).
 
 ---
 
 ## Final scoring method
 
+0. Check the Floor and record the ship gate (see *Gate tiers*); list waivers and unwaived reflexes.
 1. Score all relevant dimensions.
 2. Apply caps and hard limits.
 3. Use the median dimension score as the starting point.

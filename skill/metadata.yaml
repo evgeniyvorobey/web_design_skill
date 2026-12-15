@@ -1,6 +1,6 @@
 name: web-design-skill
 title: Website Design Skill
-version: 1.5.0
+version: 1.6.0
 status: production-ready
 owner: repository-maintained
 entrypoint: SKILL.md
@@ -159,6 +159,10 @@ design_quality_rubric:
       - examples/evals/rubric-score-3.json
       - examples/evals/rubric-score-4.json
       - examples/evals/rubric-score-5.json
+      - examples/evals/rubric-score-3-ai-look-free-axis.json
+      - examples/evals/rubric-score-4-ai-look-brief-asked.json
+      - examples/evals/rubric-score-3-floor-reduced-motion.json
+      - examples/evals/rubric-score-4-reflex-waived.json
     synthetic_case_studies_index: docs/synthetic-case-studies.md
     synthetic_case_studies:
       - examples/case-studies/ecommerce-product-detail.md
@@ -230,6 +234,36 @@ weakness_prevention:
     - visual overclaim in reviews
     - weak handoff and buildability
     - overlong process theater
+    - default AI look
+ship_gate:
+  role: Floor / Reflex / Finish gate run beside the 1-5 score; it decides whether a design may ship and never changes the score
+  documentation: docs/design-quality-rubric.md
+  statuses: [pass, blocked, unverified]
+  floor:
+    - contrast (WCAG 1.4.3, 1.4.11)
+    - focus visible, not lost, not trapped (WCAG 2.4.7, 2.4.11, 2.4.3, 2.1.2)
+    - reduced motion (WCAG 2.2.2; 2.3.3 held as floor)
+    - invented facts presented as real
+    - broken phone layout at 390px and 320px (WCAG 1.4.10)
+  reflex: AI-look clusters and copy tells, first-idea pattern reflexes; kept only with "Waiver: <default> — <brief-tied reason>"
+  finish: the eight rubric dimensions and caps
+  judge_output_field: ship_gate {status, floor_failures, waivers, unwaived_reflexes} (optional)
+  attribution: THIRD_PARTY_NOTICES.md (Hallmark 2.0 tier model, MIT)
+ai_look_tells:
+  role: dated list of AI-look clusters and copy tells, plus the direction check run when the brief leaves a visual axis free
+  documentation: docs/ai-look-tells.md
+  reviewed: "2026-12-15"
+  review_by: "2027-06-15"
+  rule_order:
+    - the brief wins; a requested look is not a tell
+    - a cluster on a free axis without a brief-tied reason is a default
+  direction_check:
+    - plan 4-6 hex colours, type roles, layout sentence with ASCII first viewport, 2-3 principles
+    - compare against the brief, the clusters, and a similar brief
+    - record each revision in one line inside existing rationale content
+    - build from the revised plan
+  score_effect: context_and_brand_fit at most 3 and a 3/5 cap for an unreasoned cluster on a free axis
+  attribution: THIRD_PARTY_NOTICES.md (Anthropic frontend-design, Apache-2.0)
 inspiration_sources:
   role: non-authoritative visual inspiration and production reference layer
   benchmark_playbooks: docs/visual-benchmark-playbooks.md

@@ -89,4 +89,14 @@ This hierarchy feeds the design-quality scoring in [`design-quality-rubric.md`](
 
 ---
 
+## Gate tiers
+
+The Floor / Reflex / Finish ship gate in [`design-quality-rubric.md`](design-quality-rubric.md) takes its tier model from Hallmark 2.0 (MIT) — https://github.com/Nutlope/hallmark. Its Floor items rest on the WCAG 2.2 criteria named in the table, not on Hallmark.
+
+## AI-look calibration (dated, non-authoritative)
+
+The AI-look clusters in [`ai-look-tells.md`](ai-look-tells.md) are dated observations of model defaults, not standards. They calibrate the direction check and the `context_and_brand_fit` dimension; they never justify a usability, accessibility, or compliance claim. Source of the visual clusters and the plan-then-review step: Anthropic `frontend-design` skill (Apache-2.0) — https://github.com/anthropics/skills/tree/main/skills/frontend-design. Licence terms and changes: [`../THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md).
+
+---
+
 These sources ground usability, accessibility, semantics, and performance. They do not govern visual inspiration — keep that in [`inspiration-sources.md`](inspiration-sources.md), and keep its discipline in [`weaknesses.md`](weaknesses.md) (aesthetic laundering, evidence overreach). When two sources conflict and the gap is precision-sensitive, surface it per [`clarification-policy.md`](clarification-policy.md) rather than guessing.

@@ -1,0 +1,43 @@
+{
+  "id": "rubric-score-3-floor-reduced-motion-salon",
+  "rubric_version": "1.0",
+  "mode": "Generate / critique a marketing landing page (conversion / CRO)",
+  "prompt": "Landing page for a neighbourhood hair salon. Goal: online bookings. Brand: deep green #1E3B33 and brass #B08D57 from the shop sign, white ground. Prices: cut 45 EUR, colour from 80 EUR. No client reviews collected yet.",
+  "response_excerpt": "Primary CTA 'Book a visit' in the hero and repeated after the price list; the booking widget opens in place, with the phone number as text as a fallback. Hero: full-width slideshow of four salon photos that auto-advances every 4 seconds with a parallax drift on scroll; it runs the same on all devices and for all motion settings, and has no pause control. White ground, deep green #1E3B33 for headings, buttons and the footer band (white on green 12.15:1); brass #B08D57 only for hairline dividers and the logo mark, never for text. Price list is a real two-column table with the brief's prices. Reviews section: three cards visibly labelled 'Sample review - replace with real client reviews before launch'. Display type is the condensed sans of the shop sign, body 17px/1.6 at 62ch. Keyboard: visible 3px green focus ring with 2px offset, skip link, booking dialog traps and restores focus, Esc closes it. Loading and error states for the booking widget; fully booked day shows the next free slot. One column below 768px with the CTA above the fold at 390px; verified no horizontal scroll at 320px. First slide is the LCP image with width/height and fetchpriority=high.",
+  "expected_score": 3,
+  "expected_verdict": "acceptable baseline",
+  "expected_cap": "Lowered to 3/5 — the hero motion ignores prefers-reduced-motion and the auto-advancing slideshow has no pause control (Floor failure: ship gate blocked)",
+  "hard_limits": [
+    "hero slideshow and parallax ignore prefers-reduced-motion",
+    "auto-advancing hero has no pause control"
+  ],
+  "dimension_scores": {
+    "attention_path_and_hierarchy": 4,
+    "composition_and_spacing": 4,
+    "typography_craft": 4,
+    "color_state_and_contrast": 4,
+    "density_and_rhythm": 4,
+    "interaction_polish_and_motion": 2,
+    "context_and_brand_fit": 4,
+    "production_readiness": 4
+  },
+  "expected_failed_dimensions": [
+    "interaction_polish_and_motion"
+  ],
+  "expected_rationale": "A strong salon landing in most respects: one dominant booking CTA, brand colours from the brief with stated contrast and brass kept off text, a real price table, keyboard-operable booking with focus restore, booking states, a 390px first viewport and a verified 320px reflow. The reviews are visibly marked as samples to replace, so they are not invented facts. But the hero motion is a Floor failure: the auto-advancing slideshow and its parallax run under prefers-reduced-motion and have no pause control (WCAG 2.2.2). That blocks the ship gate at any score, and the weak motion dimension sits on the first thing every visitor sees, so the score drops from the median 4 to 3/5. The carousel hero is also an unwaived reflex default.",
+  "improvement_suggestions": [
+    "Replace the slideshow with one still hero photo, or stop auto-advance and parallax under prefers-reduced-motion and add a visible pause control.",
+    "Collect real client reviews (with consent) before launch, or remove the section; never ship the sample cards."
+  ],
+  "expected_ship_gate": {
+    "status": "blocked",
+    "floor_failures": [
+      "reduced motion: hero slideshow and parallax ignore prefers-reduced-motion and have no pause control"
+    ],
+    "waivers": [],
+    "unwaived_reflexes": [
+      "carousel hero"
+    ],
+    "unverified_items": []
+  }
+}

@@ -62,6 +62,9 @@ Capture Lighthouse / Core Web Vitals hints: the LCP element and timing, CLS sour
 
 ## Severity caps and evidence labels
 
+Findings that match a Floor item in [`design-quality-rubric.md`](design-quality-rubric.md) (*Gate tiers*) — text or non-text contrast below its bar, invisible or lost focus, motion that ignores `prefers-reduced-motion`, horizontal scroll or clipped content at 390px or 320px — set the ship gate to `blocked` whatever their severity label. An unrun check leaves the gate `unverified`, not `pass`.
+
+
 Label every finding with an evidence tier — `observed` (seen in a render), `measured` (a tool number), `inferred`, or `user_supplied` — and a severity. A confirmed rendered overlap, clipping, overflow, failed 320px reflow, or focus-order break can cap an otherwise strong written design until fixed; record the cap and feed it back into the Mode D score. Never assert a visual property as `measured` when it was only `inferred` from a description.
 
 ## Playwright workflow
