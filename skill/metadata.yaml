@@ -124,6 +124,14 @@ judged_mode:
   final_section: Judge summary
   target_score: "4/5"
   revision_rule: revise below target when issues can be fixed without inventing facts
+  evidence:
+    packet: scripts/judge_packet.py (judge-packet/v1; 390x844 and 1440x900, first viewport and full page; rendered HTML and CSS; brief)
+    pairwise: scripts/judge_pair.py (judge-pair-request/v1; both orders, opaque ids, neutral image names; verdict only when both orders agree)
+  judges:
+    B_subagent: .claude/agents/web-design-judge.md on sonnet (other model, same family)
+    A_codex: scripts/judges/codex_judge.py (other family; data goes to OpenAI)
+    C_owner: scripts/owner_pair_review.py (blind human review, local)
+  choice_of_judge: the owner's; judges can be combined
 design_quality:
   role: visual hierarchy composition density typography color motion brand and production-readiness calibration
   # Canonical 8-dimension set — kept identical to design_quality_rubric.dimensions
@@ -205,6 +213,9 @@ llm_judge_runner:
     - external judge agent command over stdin/stdout
     - deterministic oracle agent for command-adapter CI self-tests
     - versioned request schema independent of provider or model family
+    - blind requests (opaque ids, no fixture list in the prompt, expected only with --include-expected)
+    - live-judge matching by content-word overlap for hard limits and by score for weak dimensions
+    - pairwise judging with order swap (scripts/judge_pair.py, examples/evals/pairwise)
   output_contract:
     - score
     - verdict

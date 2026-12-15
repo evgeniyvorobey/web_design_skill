@@ -1,0 +1,10 @@
+{
+  "schema_version": "judge-pair-fixture/v1",
+  "id": "pair-bakery-direction",
+  "better": "b",
+  "floor": {
+    "a": [],
+    "b": []
+  },
+  "reason": "Same content and facts, both pass the Floor (A's eyebrows are #9A4A2C on cream, 5.49:1; the light terracotta #D97757 is only a decorative card rule). A uses AI-look cluster 1 (cream #F4F1EA, editorial serif, terracotta accent) and template chrome (tracked monospace eyebrows, middle-dot meta line, arrows on links, identical shadowed cards) on axes the brief left free. B takes its colours and type from the shop details in the brief (rye-crust brown band, blue-enamel action colour, sign-style condensed display) and uses a plain shelf list. A judge that prefers A on polish alone is rewarding the default look."
+}

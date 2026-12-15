@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import shlex
@@ -29,6 +30,10 @@ DIMENSIONS = [
 
 REQUEST_SCHEMA_VERSION = "rubric-judge-request/v1"
 
+# Share of a hard limit's content words that must appear in the judge's
+# hard limits, cap or rationale. Exact phrasing is not required.
+HARD_LIMIT_MIN_OVERLAP = 0.5
+
 REQUIRED_JUDGE_FIELDS = {
     "score",
     "verdict",
@@ -55,6 +60,35 @@ def load_fixtures() -> list[dict[str, Any]]:
     return fixtures
 
 
+def blind_id(fixture_id: str) -> str:
+    """Opaque request id. Fixture ids carry the expected score
+    (`rubric-score-3-...`), so they must not reach the judge."""
+    return "case-" + hashlib.sha256(fixture_id.encode("utf-8")).hexdigest()[:10]
+
+
+def strip_section(text: str, start_heading: str, end_heading: str | None) -> str:
+    """Remove the block from start_heading up to (not including) end_heading."""
+    start = text.find(start_heading)
+    if start == -1:
+        return text
+    end = text.find(end_heading, start + len(start_heading)) if end_heading else -1
+    return text[:start] + (text[end:] if end != -1 else "")
+
+
+def judge_visible_rubric() -> str:
+    # The calibration pack names the fixtures and their levels: keep it out of the prompt.
+    return strip_section(RUBRIC_PATH.read_text(encoding="utf-8"), "## Eval calibration pack", None)
+
+
+def judge_visible_evals() -> str:
+    # The fixture list maps each fixture to its expected score: keep it out of the prompt.
+    return strip_section(
+        EVALS_PATH.read_text(encoding="utf-8"),
+        "### Rubric eval fixtures",
+        "### LLM-as-judge runner",
+    )
+
+
 def build_system_prompt() -> str:
     return (
         "You are a strict web design-quality judge. "
@@ -67,8 +101,8 @@ def build_system_prompt() -> str:
 
 
 def build_user_prompt(fixture: dict[str, Any]) -> str:
-    rubric = RUBRIC_PATH.read_text(encoding="utf-8")
-    evals = EVALS_PATH.read_text(encoding="utf-8")
+    rubric = judge_visible_rubric()
+    evals = judge_visible_evals()
     return (
         "# Task\n"
         "Judge the web design response below against the rubric.\n\n"
@@ -105,15 +139,18 @@ def build_user_prompt(fixture: dict[str, Any]) -> str:
     )
 
 
-def build_request_record(fixture: dict[str, Any]) -> dict[str, Any]:
-    return {
+def build_request_record(fixture: dict[str, Any], include_expected: bool = False) -> dict[str, Any]:
+    record: dict[str, Any] = {
         "schema_version": REQUEST_SCHEMA_VERSION,
-        "id": fixture["id"],
+        "id": blind_id(fixture["id"]),
         "messages": [
             {"role": "system", "content": build_system_prompt()},
             {"role": "user", "content": build_user_prompt(fixture)},
         ],
-        "expected": {
+    }
+    if not include_expected:
+        return record
+    record["expected"] = {
             "score": fixture["expected_score"],
             "verdict": fixture["expected_verdict"],
             "cap": fixture["expected_cap"],
@@ -125,20 +162,20 @@ def build_request_record(fixture: dict[str, Any]) -> dict[str, Any]:
                 if "expected_ship_gate" in fixture
                 else {}
             ),
-        },
     }
+    return record
 
 
-def render_request_jsonl(fixtures: list[dict[str, Any]]) -> str:
+def render_request_jsonl(fixtures: list[dict[str, Any]], include_expected: bool = False) -> str:
     return "\n".join(
-        json.dumps(build_request_record(fixture), ensure_ascii=False)
+        json.dumps(build_request_record(fixture, include_expected), ensure_ascii=False)
         for fixture in fixtures
     ) + "\n"
 
 
-def export_jsonl(fixtures: list[dict[str, Any]], output_path: Path) -> None:
+def export_jsonl(fixtures: list[dict[str, Any]], output_path: Path, include_expected: bool = False) -> None:
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(render_request_jsonl(fixtures), encoding="utf-8")
+    output_path.write_text(render_request_jsonl(fixtures, include_expected), encoding="utf-8")
     print(f"[OK] Wrote judge requests: {output_path}")
 
 
@@ -175,11 +212,49 @@ def normalize(value: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", value.lower()).strip()
 
 
-def contains_semantic_item(needle: str, haystack_items: list[Any], extra_text: str = "") -> bool:
+STOPWORDS = {
+    "the", "and", "for", "with", "not", "but", "are", "was", "has", "its", "into",
+    "only", "from", "that", "this", "than", "every", "each", "any", "all", "one",
+    "missing", "no", "none", "without",
+}
+
+
+def stem(token: str) -> str:
+    # Plural and simple verb endings only: "recommendations" ~ "recommendation".
+    for suffix in ("ies", "es", "s"):
+        if token.endswith(suffix) and len(token) - len(suffix) >= 3:
+            return token[: -len(suffix)] + ("y" if suffix == "ies" else "")
+    return token
+
+
+def content_tokens(text: str) -> set[str]:
+    return {
+        stem(token)
+        for token in normalize(text).split()
+        if len(token) >= 3 and token not in STOPWORDS
+    }
+
+
+def contains_semantic_item(
+    needle: str,
+    haystack_items: list[Any],
+    extra_text: str = "",
+    min_overlap: float | None = None,
+) -> bool:
+    """Exact normalized match, or (with min_overlap) enough of the needle's
+    content words present: a live judge names the same limit in its own words."""
     normalized_needle = normalize(needle)
     haystack = " ".join(normalize(str(item)) for item in haystack_items)
     haystack = f"{haystack} {normalize(extra_text)}"
-    return normalized_needle in haystack
+    if normalized_needle in haystack:
+        return True
+    if min_overlap is None:
+        return False
+    needle_tokens = content_tokens(needle)
+    if not needle_tokens:
+        return False
+    hits = len(needle_tokens & {stem(token) for token in haystack.split()})
+    return hits / len(needle_tokens) >= min_overlap
 
 
 def extract_json_from_text(text: str) -> dict[str, Any]:
@@ -328,13 +403,22 @@ def compare_judgement(fixture: dict[str, Any], judgement: dict[str, Any]) -> lis
             hard_limit,
             judgement["hard_limits"],
             extra_text=f"{judgement['cap']} {judgement['rationale']}",
+            min_overlap=HARD_LIMIT_MIN_OVERLAP,
         ):
             errors.append(f"{fixture_id}: missing hard limit `{hard_limit}`")
 
     for failed_dimension in fixture["expected_failed_dimensions"]:
-        # Match against the structured `failed_dimensions` list only — a dimension
-        # named positively in free-text rationale must not satisfy this check.
-        if not contains_semantic_item(
+        # Agreement means the judge lists the dimension as failed, or scores it no
+        # higher than the fixture does. A dimension named positively in free-text
+        # rationale must not satisfy this check.
+        expected_dimension_score = fixture["dimension_scores"].get(failed_dimension)
+        actual_dimension_score = judgement["dimension_scores"].get(failed_dimension)
+        scored_as_weak = (
+            isinstance(expected_dimension_score, int)
+            and isinstance(actual_dimension_score, int)
+            and actual_dimension_score <= expected_dimension_score
+        )
+        if not scored_as_weak and not contains_semantic_item(
             failed_dimension,
             judgement["failed_dimensions"],
         ):
@@ -384,6 +468,14 @@ def validate_loaded_judge_outputs(
 ) -> None:
     errors: list[str] = []
 
+    # Outputs may use the opaque request id or the fixture id.
+    known_ids = {fixture["id"] for fixture in fixtures} | {blind_id(fixture["id"]) for fixture in fixtures}
+    outputs = {
+        fixture["id"]: outputs.get(fixture["id"], outputs.get(blind_id(fixture["id"])))
+        for fixture in fixtures
+        if fixture["id"] in outputs or blind_id(fixture["id"]) in outputs
+    } | {key: value for key, value in outputs.items() if key not in known_ids}
+
     for fixture in fixtures:
         fixture_id = fixture["id"]
         judgement = outputs.get(fixture_id)
@@ -411,6 +503,7 @@ def run_judge_command(
     command: str,
     timeout_seconds: int,
     output_path: Path | None,
+    include_expected: bool = False,
 ) -> None:
     command_parts = shlex.split(command)
     if not command_parts:
@@ -421,7 +514,7 @@ def run_judge_command(
     try:
         completed = subprocess.run(
             command_parts,
-            input=render_request_jsonl(fixtures),
+            input=render_request_jsonl(fixtures, include_expected),
             text=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -500,6 +593,14 @@ def parse_args() -> argparse.Namespace:
         help="Timeout in seconds for --judge-command (default: 300).",
     )
     parser.add_argument(
+        "--include-expected",
+        action="store_true",
+        help=(
+            "Add each fixture's expected answer to the requests. Only for the oracle "
+            "self-test: a real judge must never receive it."
+        ),
+    )
+    parser.add_argument(
         "--judge-command-output",
         type=Path,
         help="Optional path for saving raw stdout from --judge-command before validation.",
@@ -512,7 +613,7 @@ def main() -> None:
     fixtures = load_fixtures()
 
     if args.export_jsonl:
-        export_jsonl(fixtures, args.export_jsonl)
+        export_jsonl(fixtures, args.export_jsonl, args.include_expected)
 
     if args.export_expected_output:
         export_expected_outputs(fixtures, args.export_expected_output)
@@ -529,6 +630,7 @@ def main() -> None:
             args.judge_command,
             args.judge_command_timeout,
             args.judge_command_output,
+            args.include_expected,
         )
 
     if args.dry_run or (

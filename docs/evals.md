@@ -361,7 +361,7 @@ python3 scripts/run_rubric_judge.py --export-expected-output tmp/rubric-judge-ex
 Self-test the external command adapter without an LLM:
 
 ```bash
-python3 scripts/run_rubric_judge.py --judge-command "python3 scripts/rubric_judge_oracle_agent.py"
+python3 scripts/run_rubric_judge.py --include-expected --judge-command "python3 scripts/rubric_judge_oracle_agent.py"
 ```
 
 ---

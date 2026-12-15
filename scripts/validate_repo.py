@@ -119,6 +119,19 @@ REQUIRED_FILES = [
     "scripts/run_rubric_judge.py",
     "scripts/validate_release.py",
     "scripts/rendered_qa.py",
+    "scripts/judge_packet.py",
+    "scripts/judge_pair.py",
+    "scripts/owner_pair_review.py",
+    "scripts/judges/codex_judge.py",
+    "examples/evals/pairwise/bakery-direction/brief.md",
+    "examples/evals/pairwise/bakery-direction/a.html",
+    "examples/evals/pairwise/bakery-direction/b.html",
+    "examples/evals/pairwise/bakery-direction/b.css",
+    "examples/evals/pairwise/bakery-direction/expected.json",
+    "examples/evals/pairwise/salon-contrast/brief.md",
+    "examples/evals/pairwise/salon-contrast/a.html",
+    "examples/evals/pairwise/salon-contrast/b.html",
+    "examples/evals/pairwise/salon-contrast/expected.json",
     "assets/logo-light.svg",
     "assets/logo-dark.svg",
 ]
@@ -1023,6 +1036,76 @@ def validate_ship_gate_layer() -> None:
         fail("Ship-gate layer validation failed:\n" + "\n".join(errors))
 
 
+PAIR_JUDGE_REQUIRED = {
+    "docs/judged-mode.md": [
+        "## Judges and pairwise comparison",
+        "judge_packet.py",
+        "judge_pair.py",
+        "codex_judge.py",
+        "owner_pair_review.py",
+        "arXiv 2510.18560",
+        "both orders",
+    ],
+    "docs/llm-judge-runner.md": [
+        "## Blind requests",
+        "## Matching a live judge",
+        "## Pairwise protocol",
+        "## Judge adapters",
+        "judge-pair-request/v1",
+        "--include-expected",
+    ],
+    ".claude/agents/web-design-judge.md": ["model: sonnet", "tools: Read, Grep, Glob", "screenshots_viewed"],
+    "scripts/run_rubric_judge.py": ["def blind_id", "--include-expected", "judge_visible_evals", "HARD_LIMIT_MIN_OVERLAP"],
+    "scripts/judge_pair.py": ["judge-pair-request/v1", "judge-pair-result/v1", "stage_images", '("AB", "BA")'],
+    "scripts/judge_packet.py": ["judge-packet/v1", '"width": 390', '"width": 1440', "--code-only", 'channel="chrome"'],
+    "scripts/judges/codex_judge.py": ['record.pop("expected", None)', '"--sandbox", "read-only"', "--ephemeral"],
+    "scripts/rubric_judge_oracle_agent.py": ["judge-pair-request/v1"],
+    ".github/workflows/validate.yml": ["--include-expected", "judge_pair.py --all-fixtures"],
+    "scripts/validate_release.py": ["judge_pair.py"],
+}
+
+
+def validate_pair_judge_layer() -> None:
+    errors: list[str] = []
+    for relative_path, patterns in PAIR_JUDGE_REQUIRED.items():
+        text = (ROOT / relative_path).read_text(encoding="utf-8")
+        for pattern in patterns:
+            if pattern not in text:
+                errors.append(f"{relative_path}: missing `{pattern}`")
+
+    fixture_root = ROOT / "examples/evals/pairwise"
+    fixtures = [path for path in sorted(fixture_root.iterdir()) if path.is_dir()]
+    if len(fixtures) < 2:
+        errors.append("examples/evals/pairwise: needs at least two pair fixtures")
+    floor_sides = 0
+    for fixture in fixtures:
+        name = fixture.relative_to(ROOT)
+        for required in ("brief.md", "a.html", "b.html", "expected.json"):
+            if not (fixture / required).is_file():
+                errors.append(f"{name}: missing {required}")
+        try:
+            expected = json.loads((fixture / "expected.json").read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            errors.append(f"{name}/expected.json: {exc}")
+            continue
+        if expected.get("schema_version") != "judge-pair-fixture/v1":
+            errors.append(f"{name}: expected.json needs judge-pair-fixture/v1")
+        if expected.get("better") not in {"a", "b"}:
+            errors.append(f"{name}: better must be a or b")
+        floor = expected.get("floor")
+        if not isinstance(floor, dict) or set(floor) != {"a", "b"}:
+            errors.append(f"{name}: floor must list a and b")
+        else:
+            floor_sides += sum(1 for side in floor.values() if side)
+            if floor.get(expected.get("better")):
+                errors.append(f"{name}: the better side cannot have a Floor failure")
+    if floor_sides == 0:
+        errors.append("examples/evals/pairwise: at least one fixture must have a Floor failure on one side")
+
+    if errors:
+        fail("Pairwise judge layer validation failed:\n" + "\n".join(errors))
+
+
 def validate_design_quality_rubric_layer() -> None:
     rubric_doc = (ROOT / "docs/design-quality-rubric.md").read_text(encoding="utf-8")
     missing_patterns = [
@@ -1823,6 +1906,7 @@ def main() -> None:
         validate_weakness_layer()
         validate_ai_look_layer()
         validate_ship_gate_layer()
+        validate_pair_judge_layer()
         validate_design_quality_rubric_layer()
         validate_clarification_policy_layer()
         validate_judged_mode_layer()

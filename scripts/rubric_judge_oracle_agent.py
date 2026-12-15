@@ -7,6 +7,7 @@ from typing import Any
 
 
 REQUEST_SCHEMA_VERSION = "rubric-judge-request/v1"
+PAIR_SCHEMA_VERSION = "judge-pair-request/v1"
 
 
 def fail(message: str) -> None:
@@ -17,7 +18,10 @@ def fail(message: str) -> None:
 def build_oracle_judgement(record: dict[str, Any]) -> dict[str, Any]:
     expected = record.get("expected")
     if not isinstance(expected, dict):
-        fail(f"{record.get('id', '<missing id>')}: missing expected object")
+        fail(
+            f"{record.get('id', '<missing id>')}: missing expected object; "
+            "run the runner with --include-expected for the oracle self-test"
+        )
 
     judgement = {
         "score": expected["score"],
@@ -37,6 +41,26 @@ def build_oracle_judgement(record: dict[str, Any]) -> dict[str, Any]:
     return judgement
 
 
+def build_oracle_pair_judgement(record: dict[str, Any]) -> dict[str, Any]:
+    expected = record.get("expected")
+    if not isinstance(expected, dict):
+        fail(f"{record.get('id', '<missing id>')}: missing expected object; run judge_pair.py with --include-expected")
+    floor = expected.get("floor", {})
+    return {
+        "preferred": expected["preferred"],
+        "confidence": "high",
+        "dimension_preferences": {},
+        "ship_gate": {
+            position: {
+                "status": "blocked" if floor.get(position) else "pass",
+                "floor_failures": floor.get(position, []),
+            }
+            for position in ("first", "second")
+        },
+        "reasons": ["Oracle self-test output generated from request.expected."],
+    }
+
+
 def main() -> None:
     for lineno, line in enumerate(sys.stdin, start=1):
         if not line.strip():
@@ -50,15 +74,20 @@ def main() -> None:
         if not isinstance(record_id, str) or not record_id:
             fail(f"stdin:{lineno}: missing id")
 
-        if record.get("schema_version") != REQUEST_SCHEMA_VERSION:
+        schema_version = record.get("schema_version")
+        if schema_version == REQUEST_SCHEMA_VERSION:
+            judgement = build_oracle_judgement(record)
+        elif schema_version == PAIR_SCHEMA_VERSION:
+            judgement = build_oracle_pair_judgement(record)
+        else:
             fail(
                 f"stdin:{lineno}: expected schema_version "
-                f"{REQUEST_SCHEMA_VERSION}"
+                f"{REQUEST_SCHEMA_VERSION} or {PAIR_SCHEMA_VERSION}"
             )
 
         output = {
             "id": record_id,
-            "judge": build_oracle_judgement(record),
+            "judge": judgement,
         }
         print(json.dumps(output, ensure_ascii=False))
 
