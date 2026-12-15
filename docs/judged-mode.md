@@ -40,7 +40,7 @@ The runner remains useful for CI, fixtures, and external command validation. Jud
    - relevant fail conditions from `docs/evals.md` and `docs/weaknesses.md`
 4. If the host environment supports a separate agent, subagent, or parallel reviewer, send the packet to that judge agent. In Claude Code, prefer the companion `web-design-judge` custom agent when available.
 5. The judge agent must only score and critique. It must not rewrite the design.
-6. If the judge score is below 4/5 and the issue can be fixed without inventing facts, revise the draft and re-check the affected dimensions.
+6. If the judge reports `ship_gate: blocked`, fix every Floor failure before returning, whatever the score. If the judge score is below 4/5 and the issue can be fixed without inventing facts, revise the draft and re-check the affected dimensions.
 7. Return the final response, not the rough draft.
 8. Add a compact `Judge summary` section at the end.
 
@@ -58,9 +58,12 @@ You are an independent web design-quality judge.
 Score the draft against the web-design-skill rubric from 1 to 5.
 Apply caps and hard limits before assigning the final score.
 Do not rewrite the draft.
+Check the Floor first: set ship_gate to blocked, unverified or pass,
+and list waivers and unwaived reflexes (docs/design-quality-rubric.md, Gate tiers).
 Return only:
 - score
 - verdict
+- ship gate, Floor failures, waivers, unwaived reflexes
 - weakest dimensions
 - hard limits or caps
 - top revision suggestions
@@ -92,9 +95,13 @@ When judged mode is active, append:
 - Mode: independent judge | single-agent fallback
 - Score: [1-5]/5
 - Verdict: [short phrase]
+- Ship gate: [pass | blocked | unverified] — [Floor failures and unverified items, or "none"]
+- Waivers: [Waiver lines, or "none"]
 - Weakest dimensions: [dimension list]
 - Revisions applied: [1-3 concrete changes, or "None"]
 ```
+
+A returned answer never carries `Ship gate: blocked`: fix the Floor failure, or, if the fix needs input the user has not given, return the answer with the blocking item named in `Next actions`.
 
 Keep this section compact. Do not expose hidden chain-of-thought or raw judge transcripts.
 

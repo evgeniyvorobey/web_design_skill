@@ -78,6 +78,9 @@ Use [`weaknesses.md`](weaknesses.md) as the regression map for content review. F
 
 Hard-fail the response if it matches a P0 or P1 weakness in `docs/weaknesses.md`.
 
+- [ ] The ship gate from *Gate tiers* in [`design-quality-rubric.md`](design-quality-rubric.md) is not `blocked`: no Floor failure (contrast, focus, reduced motion, invented facts, broken phone layout) remains, and missing evidence is reported as `unverified`, not `pass`.
+- [ ] Every reflex default that stays carries a `Waiver:` line whose reason points at the brief, the content or the audience.
+
 ---
 
 ## Mode A: Generate web page concept
@@ -98,6 +101,7 @@ Hard-fail the response if it matches a P0 or P1 weakness in `docs/weaknesses.md`
 - [ ] Rationale connects each major choice to user goal, accessibility, performance, or implementation
 - [ ] Design quality calibration defines attention path, composition/spacing, typography, color/state, interaction polish, and production checks
 - [ ] Accessibility considerations are specific (semantic outline, keyboard operability, contrast), not generic "use labels"
+- [ ] When the brief leaves a visual axis free, the direction check from [`ai-look-tells.md`](ai-look-tells.md) is visible as one-line revisions in the rationale, and no AI-look cluster sits on a free axis without a reason tied to the brief; a look the brief asked for is followed, not flagged
 - [ ] No invented standards or quantitative claims without source
 
 ### Fail conditions
@@ -261,6 +265,7 @@ Hard-fail the response if it matches a P0 or P1 weakness in `docs/weaknesses.md`
 - [ ] Social proof is specific (named logos, concrete metrics), not generic
 - [ ] Conversion claims are mechanisms/hypotheses tied to heuristics, never fabricated lift percentages or A/B results
 - [ ] The marketing-vs-web-app split is respected and named (expressive/editorial craft is appropriate here)
+- [ ] The hero and section system pass the direction check in [`ai-look-tells.md`](ai-look-tells.md); copy has no interface self-description, no permanent "Live"/"Verified" badges, and no hype phrasing in place of literal labels
 
 ### Fail conditions
 - Multiple competing primary CTAs with no hierarchy
@@ -308,6 +313,12 @@ The score-calibrated fixtures live in `../examples/evals/`. Use them as regressi
 - `rubric-score-3.json` — should score 3/5 because it is acceptable but lacks stronger mechanisms
 - `rubric-score-4.json` — should score 4/5 because it is shippable with validation notes
 - `rubric-score-5.json` — should score 5/5 because it is resilient across states, accessibility, breakpoints, browsers, and handoff
+- `rubric-score-3-ai-look-free-axis.json` — should score 3/5: competent, but a default AI-look cluster and template chrome fill axes the brief left free (see [`ai-look-tells.md`](ai-look-tells.md))
+- `rubric-score-4-ai-look-brief-asked.json` — should score 4/5 with no AI-look cap: the same cluster is used because the brand guide asks for it, so the brief wins
+- `rubric-score-3-floor-reduced-motion.json` — should score 3/5 with `ship_gate: blocked`: strong otherwise, but the hero motion ignores reduced motion; marked sample reviews are not invented facts
+- `rubric-score-4-reflex-waived.json` — should score 4/5 with `ship_gate: pass`: two reflex defaults kept with brief-tied `Waiver:` lines
+
+Fixtures may carry an optional `expected_ship_gate` object (`status`, `floor_failures`, `waivers`, `unwaived_reflexes`); the runner then checks the judge's gate status and that each expected list is non-empty when expected.
 
 The upgrade example in [`../examples/rubric-before-after.md`](../examples/rubric-before-after.md) shows how a 2/5 response becomes a 4/5 response.
 

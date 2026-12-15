@@ -73,3 +73,13 @@ Why it fails: each card sizes to its own text, so a row of peers renders at diff
 
 Good:
 - "Make the card row a grid with shared row tracks — `grid-template-columns: repeat(3, 1fr)` on the row — and let each card adopt them with `display: grid; grid-template-rows: subgrid; grid-row: span 3` for its title / body / footer (subgrid, Baseline since 2023). The tallest title sets one shared track, the descriptions start on one line, and the CTAs land on one baseline across all three cards. Where subgrid is outside the browser/engine scope, fall back to `flex-direction: column` + `margin-top: auto` (which pins the footer only, not the title/body boundary) or a uniform per-section `min-height`, and name the limitation. Carry any 'recommended' emphasis with color/border/a badge — not by letting one card grow taller."
+
+### 8. Default AI look on a free axis
+
+Bad:
+- "Warm cream background (#F4F1EA), an elegant serif display, a terracotta accent (#D97757) for buttons. Small tracked uppercase labels above each section ('OUR BREAD', 'VISIT US'), an arrow after every link, and a 'Family run · Today's bread · Cakes to order' meta line under the hero."
+
+Why it fails: the brief for this bakery fixed none of these axes, and every choice matches a dated AI-look cluster (cluster 1 plus template chrome in [`../docs/ai-look-tells.md`](../docs/ai-look-tells.md)). The same plan would fit any bakery, café or salon — it fails the similar-brief test, so `context_and_brand_fit` stays at 3 and the design caps at 3/5 however well the states and keyboard behaviour are built (weaknesses #13).
+
+Good:
+- "Direction check: the brief leaves colour and type free. Plan from the shop itself — white body, a rye-crust brown `#5A3A22` band behind the hero photo of the morning trays, the oven-door enamel blue `#1F4E79` as the action colour (white text on it at 8.66:1), and the hand-painted window sign's condensed grotesque for display with a plain humanist sans for body. Section headings are plain sentence-case `h2`s with no eyebrow labels; links read as underlined text with no arrow. Revisions recorded: replaced cream + clay (cluster 1, not in brief); dropped eyebrows and middle-dot meta line (cluster 5)." If the brand guide had asked for cream and terracotta, the Good answer would use them and name the guide as the source.

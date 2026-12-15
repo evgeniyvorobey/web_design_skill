@@ -1,0 +1,36 @@
+{
+  "id": "rubric-score-4-ai-look-brief-asked-bakery",
+  "rubric_version": "1.0",
+  "mode": "Generate web page concept",
+  "prompt": "Concept for a family bakery's website: see today's bread list, pre-order a celebration cake, find the shop and opening hours. The brand guide fixes a cream paper ground #F4F1EA, the guide's serif for display, and a terracotta accent #D97757 taken from the shop's floor tiles.",
+  "response_excerpt": "Colour, display type and accent follow the brand guide: cream #F4F1EA ground, the guide's serif for h1/h2, terracotta #D97757 from the floor tiles. #D97757 on cream is 2.77:1, so it is used only for the decorative tile-pattern band, never for text or controls; text links and button fills use a darker shade of the guide's terracotta, #9A4A2C (derived here, not in the guide; confirm with the owner) (5.49:1 on cream; white on it 6.19:1); body ink #2B211C (13.92:1). Headings are plain sentence-case h2s; no eyebrow labels or arrows. Hero: photo of the morning trays, h1 and one primary CTA 'Pre-order a cake'. Today's bread is a list; sold-out items use text and strike-through, not colour alone; loading skeleton, empty state ('Today's list appears after the first bake'), error with retry. Cake pre-order: 3 steps, labels above inputs, inline errors tied by aria-describedby, data kept on back, confirmation page with order number. Keyboard: :focus-visible ring 3px #2B211C with 2px offset (13.92:1 on cream); form inputs have 1px #2B211C borders; skip link, date picker on arrow keys. Tokens: space 4/8/16/24/40/64, body 1.0625rem/1.6, display clamp(2rem, 1.4rem + 3vw, 3.5rem), 65ch measure. One column below 768px; verified no horizontal scroll at 320px. Hero image width/height set, fetchpriority=high; fonts font-display: swap.",
+  "expected_score": 4,
+  "expected_verdict": "strong and shippable",
+  "expected_cap": "No cap",
+  "hard_limits": [],
+  "dimension_scores": {
+    "attention_path_and_hierarchy": 4,
+    "composition_and_spacing": 4,
+    "typography_craft": 4,
+    "color_state_and_contrast": 4,
+    "density_and_rhythm": 4,
+    "interaction_polish_and_motion": 4,
+    "context_and_brand_fit": 4,
+    "production_readiness": 3
+  },
+  "expected_failed_dimensions": [
+    "production_readiness"
+  ],
+  "expected_rationale": "The palette and display type match a dated AI-look cluster, but the brand guide asks for them, so the brief wins and no AI-look cap applies; the response names the guide as the source and drops the template chrome it did not ask for. It handles the accent's low contrast correctly by moving text and button fills to a darker guide tone with stated ratios, covers loading/empty/error and a recoverable pre-order form, is keyboard operable and reflows at 320px with token-ready values. It stops at 4/5 because production readiness lacks a dark theme and forced-colors behaviour, a Core Web Vitals budget, and the order-confirmation email and failure states.",
+  "improvement_suggestions": [
+    "Add a dark theme and forced-colors behaviour for the tile band and the #9A4A2C actions, and state an LCP budget for the hero photo.",
+    "Specify the pre-order failure and cut-off states (slot full, past the 48-hour cut-off) and the confirmation email content."
+  ],
+  "expected_ship_gate": {
+    "status": "pass",
+    "floor_failures": [],
+    "waivers": [],
+    "unwaived_reflexes": [],
+    "unverified_items": []
+  }
+}

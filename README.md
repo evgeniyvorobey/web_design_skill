@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <img alt="version" src="https://img.shields.io/badge/version-1.5.0-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-1.6.0-blue">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
   <img alt="status" src="https://img.shields.io/badge/status-production--ready-brightgreen">
 </p>
@@ -17,7 +17,7 @@
 
 Runs as a **Claude Code** skill (`/web-design-skill`), as a **Codex / OpenAI** skill, or as a **system prompt** for the Claude API or any LLM. It reasons over text, screenshots, and structured design extracts; when a design-tool connector is loaded it can also read a Figma/Pencil file and write design tokens back.
 
-Current version: **1.5.0** — see [`CHANGELOG.md`](CHANGELOG.md).
+Current version: **1.6.0** — see [`CHANGELOG.md`](CHANGELOG.md).
 
 ## What it does
 
@@ -180,7 +180,7 @@ Honest scope matters more than hype, so here it is plainly.
 
 - **Skill spine:** [`SKILL.md`](SKILL.md) (entrypoint), [`skill/modes.md`](skill/modes.md), [`skill/templates.md`](skill/templates.md), [`docs/workflow.md`](docs/workflow.md).
 - **Foundations:** [`docs/quality-bars.md`](docs/quality-bars.md), [`docs/sources.md`](docs/sources.md), [`docs/heuristics.md`](docs/heuristics.md), [`docs/patterns-catalog.md`](docs/patterns-catalog.md), [`docs/context-defaults.md`](docs/context-defaults.md), [`docs/principles.md`](docs/principles.md), [`docs/guardrails.md`](docs/guardrails.md).
-- **Quality system:** [`docs/design-quality.md`](docs/design-quality.md), [`docs/design-quality-rubric.md`](docs/design-quality-rubric.md), [`docs/weaknesses.md`](docs/weaknesses.md), [`docs/self-review.md`](docs/self-review.md), [`docs/evals.md`](docs/evals.md).
+- **Quality system:** [`docs/design-quality.md`](docs/design-quality.md), [`docs/design-quality-rubric.md`](docs/design-quality-rubric.md), [`docs/weaknesses.md`](docs/weaknesses.md), [`docs/ai-look-tells.md`](docs/ai-look-tells.md) (dated AI-look clusters and the direction check), [`docs/self-review.md`](docs/self-review.md), [`docs/evals.md`](docs/evals.md).
 - **Design-tool interop & motion:** [`docs/design-tool-handoff.md`](docs/design-tool-handoff.md) (neutral extract + DTCG 2025.10 tokens), [`docs/design-tool-runbooks.md`](docs/design-tool-runbooks.md) (per-tool READ/REVERSE call sequences for Figma, Pencil, Penpot, Sketch), and [`docs/motion-and-animation.md`](docs/motion-and-animation.md) (the motion layer).
 - **Calibration corpus:** [`docs/golden-examples.md`](docs/golden-examples.md) + [`examples/golden/`](examples/golden/); [`docs/synthetic-case-studies.md`](docs/synthetic-case-studies.md) + [`examples/case-studies/`](examples/case-studies/); [`docs/visual-review-fixtures.md`](docs/visual-review-fixtures.md) + [`examples/visual-review-fixtures/`](examples/visual-review-fixtures/); the five web domain packs in [`docs/domain-packs/`](docs/domain-packs/index.md); and the rubric fixtures in [`examples/evals/`](examples/evals/) with the upgrade example [`examples/rubric-before-after.md`](examples/rubric-before-after.md).
 - **Inspiration (non-authoritative):** [`docs/inspiration-sources.md`](docs/inspiration-sources.md), [`docs/visual-benchmark-playbooks.md`](docs/visual-benchmark-playbooks.md), [`docs/benchmark-report-format.md`](docs/benchmark-report-format.md).
@@ -209,4 +209,4 @@ Semantic versioning, adapted for a prompt-and-docs skill ([`docs/versioning.md`]
 
 ## License
 
-MIT — see [`LICENSE`](LICENSE).
+MIT — see [`LICENSE`](LICENSE). Adapted third-party material and its licences are listed in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

@@ -19,7 +19,7 @@ def build_oracle_judgement(record: dict[str, Any]) -> dict[str, Any]:
     if not isinstance(expected, dict):
         fail(f"{record.get('id', '<missing id>')}: missing expected object")
 
-    return {
+    judgement = {
         "score": expected["score"],
         "verdict": expected["verdict"],
         "cap": expected["cap"],
@@ -32,6 +32,9 @@ def build_oracle_judgement(record: dict[str, Any]) -> dict[str, Any]:
             "Keep fixture expectations aligned with the design-quality rubric.",
         ],
     }
+    if "ship_gate" in expected:
+        judgement["ship_gate"] = expected["ship_gate"]
+    return judgement
 
 
 def main() -> None:

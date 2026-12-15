@@ -93,7 +93,14 @@ def build_user_prompt(fixture: dict[str, Any]) -> str:
         "  },\n"
         '  "failed_dimensions": ["string"],\n'
         '  "rationale": "short evidence-based rationale",\n'
-        '  "improvement_suggestions": ["specific suggestion", "specific suggestion"]\n'
+        '  "improvement_suggestions": ["specific suggestion", "specific suggestion"],\n'
+        '  "ship_gate": {\n'
+        '    "status": "pass | blocked | unverified",\n'
+        '    "floor_failures": ["Floor item — evidence"],\n'
+        '    "unverified_items": ["Floor item — what is missing"],\n'
+        '    "waivers": ["Waiver: <default> — <brief-tied reason>"],\n'
+        '    "unwaived_reflexes": ["reflex default kept without a waiver"]\n'
+        "  }\n"
         "}\n"
     )
 
@@ -113,6 +120,11 @@ def build_request_record(fixture: dict[str, Any]) -> dict[str, Any]:
             "hard_limits": fixture["hard_limits"],
             "dimension_scores": fixture["dimension_scores"],
             "failed_dimensions": fixture["expected_failed_dimensions"],
+            **(
+                {"ship_gate": fixture["expected_ship_gate"]}
+                if "expected_ship_gate" in fixture
+                else {}
+            ),
         },
     }
 
@@ -144,6 +156,8 @@ def export_expected_outputs(fixtures: list[dict[str, Any]], output_path: Path) -
                 "rationale": fixture["expected_rationale"],
                 "improvement_suggestions": fixture["improvement_suggestions"],
             }
+            if "expected_ship_gate" in fixture:
+                judge["ship_gate"] = fixture["expected_ship_gate"]
             handle.write(
                 json.dumps(
                     {
@@ -326,6 +340,42 @@ def compare_judgement(fixture: dict[str, Any], judgement: dict[str, Any]) -> lis
         ):
             errors.append(f"{fixture_id}: missing failed dimension `{failed_dimension}`")
 
+    errors.extend(compare_ship_gate(fixture, judgement))
+    return errors
+
+
+SHIP_GATE_STATUSES = {"pass", "blocked", "unverified"}
+SHIP_GATE_LISTS = ("floor_failures", "unverified_items", "waivers", "unwaived_reflexes")
+
+
+def compare_ship_gate(fixture: dict[str, Any], judgement: dict[str, Any]) -> list[str]:
+    """Check the optional ship gate. Lists are compared by presence, not wording:
+    a live judge names the same Floor failure in its own words."""
+    expected = fixture.get("expected_ship_gate")
+    if expected is None:
+        return []
+    fixture_id = fixture["id"]
+    actual = judgement.get("ship_gate")
+    if not isinstance(actual, dict):
+        return [f"{fixture_id}: missing ship_gate object"]
+
+    errors: list[str] = []
+    status = str(actual.get("status", "")).strip().lower()
+    if status not in SHIP_GATE_STATUSES:
+        errors.append(f"{fixture_id}: ship_gate.status must be one of pass | blocked | unverified")
+    elif status != expected["status"]:
+        errors.append(f"{fixture_id}: expected ship_gate {expected['status']}, got {status}")
+
+    for key in SHIP_GATE_LISTS:
+        value = actual.get(key, [])
+        if not isinstance(value, list):
+            errors.append(f"{fixture_id}: ship_gate.{key} must be a list")
+            continue
+        if expected.get(key) and not value:
+            errors.append(f"{fixture_id}: ship_gate.{key} must not be empty")
+
+    if expected["status"] == "pass" and (actual.get("floor_failures") or actual.get("unverified_items")):
+        errors.append(f"{fixture_id}: ship_gate pass must list no Floor failures or unverified items")
     return errors
 
 

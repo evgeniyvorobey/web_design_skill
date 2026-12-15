@@ -38,6 +38,8 @@ Apply this before settling on a 4/5:
 
 If the answer is no, the page is **inert** — competent but faceless. Cap it at **3/5 with an upside note** (not a quiet 4/5) until it carries at least one owned distinctive asset or a justified signature moment. This test matters *more* on web than on native apps: the web is a sea of near-identical component-library templates, and an inert page reads as generic even when every metric passes. Inertness is a hierarchy/brand observation, not a license to add decoration over weak structure.
 
+The most common cause of an inert page is a default AI look: a palette, type pairing or layout form the model reaches for whatever the subject. Run the direction check in [`ai-look-tells.md`](ai-look-tells.md) before scoring, and do not over-correct — a page with every tell removed and no positive idea is still inert.
+
 ## Calibration template
 
 When packaging a design artifact, include a concise calibration (this is the block the modes emit):

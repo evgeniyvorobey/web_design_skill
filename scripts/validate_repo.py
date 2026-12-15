@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import json
 import re
+import sys
+from datetime import date
 from pathlib import Path
 
 
@@ -60,6 +62,8 @@ REQUIRED_FILES = [
     "docs/visual-benchmark-playbooks.md",
     "docs/visual-review-fixtures.md",
     "docs/weaknesses.md",
+    "docs/ai-look-tells.md",
+    "THIRD_PARTY_NOTICES.md",
     "docs/workflow.md",
     "examples/web-flow.md",
     "examples/clarification-policy.md",
@@ -96,6 +100,10 @@ REQUIRED_FILES = [
     "examples/evals/rubric-score-3.json",
     "examples/evals/rubric-score-4.json",
     "examples/evals/rubric-score-5.json",
+    "examples/evals/rubric-score-3-ai-look-free-axis.json",
+    "examples/evals/rubric-score-4-ai-look-brief-asked.json",
+    "examples/evals/rubric-score-3-floor-reduced-motion.json",
+    "examples/evals/rubric-score-4-reflex-waived.json",
     "examples/rendered-output-qa/report-schema.json",
     "examples/rendered-output-qa/sample-report.json",
     "examples/design-tool/tokens.tokens.json",
@@ -160,6 +168,10 @@ RUBRIC_EVAL_FIXTURES = [
     "examples/evals/rubric-score-3.json",
     "examples/evals/rubric-score-4.json",
     "examples/evals/rubric-score-5.json",
+    "examples/evals/rubric-score-3-ai-look-free-axis.json",
+    "examples/evals/rubric-score-4-ai-look-brief-asked.json",
+    "examples/evals/rubric-score-3-floor-reduced-motion.json",
+    "examples/evals/rubric-score-4-reflex-waived.json",
 ]
 
 RUBRIC_DIMENSIONS = {
@@ -398,6 +410,7 @@ WEAKNESS_REQUIRED_PATTERNS = [
     "responsive flattening",
     "happy-path-only design",
     "weak handoff",
+    "default ai look",
 ]
 
 DESIGN_QUALITY_RUBRIC_REFERENCE_FILES = [
@@ -838,6 +851,176 @@ def validate_weakness_layer() -> None:
             "Weakness layer is not referenced by required files: "
             + ", ".join(missing_references)
         )
+
+
+AI_LOOK_DOC = "docs/ai-look-tells.md"
+
+AI_LOOK_REQUIRED_PATTERNS = [
+    "**Reviewed:**",
+    "**Review again by:**",
+    "The brief wins",
+    "#F4F1EA",
+    "#D97757",
+    "rgba(0,0,0,.1)",
+    "#0B0B0B",
+    "Template chrome",
+    "Second-order defaults",
+    "Direction check",
+    "Similar-brief test",
+    "Over-correction guard",
+    "Apache License 2.0",
+]
+
+AI_LOOK_REFERENCE_FILES = [
+    "SKILL.md",
+    ".claude/skills/web-design-skill/SKILL.md",
+    ".claude/agents/web-design-judge.md",
+    "README.md",
+    "skill/skill.md",
+    "skill/metadata.yaml",
+    "docs/weaknesses.md",
+    "docs/self-review.md",
+    "docs/design-quality.md",
+    "docs/design-quality-rubric.md",
+    "docs/evals.md",
+    "docs/sources.md",
+    "examples/anti-patterns.md",
+]
+
+
+def validate_ai_look_layer() -> None:
+    doc = (ROOT / AI_LOOK_DOC).read_text(encoding="utf-8")
+    errors: list[str] = []
+
+    for pattern in AI_LOOK_REQUIRED_PATTERNS:
+        if pattern not in doc:
+            errors.append(f"{AI_LOOK_DOC}: missing `{pattern}`")
+
+    review_by = re.search(r"\*\*Review again by:\*\* (\d{4}-\d{2}-\d{2})", doc)
+    if not review_by:
+        errors.append(f"{AI_LOOK_DOC}: review date must be written as YYYY-MM-DD")
+    elif review_by.group(1) < date.today().isoformat():
+        # A stale list is a maintenance task, not a broken repository: warn only.
+        print(
+            f"[WARN] {AI_LOOK_DOC} passed its review date {review_by.group(1)}; "
+            "re-check the clusters and update the date.",
+            file=sys.stderr,
+        )
+
+    for relative_path in AI_LOOK_REFERENCE_FILES:
+        text = (ROOT / relative_path).read_text(encoding="utf-8")
+        if "ai-look-tells.md" not in text:
+            errors.append(f"{relative_path}: missing reference to {AI_LOOK_DOC}")
+
+    notices = (ROOT / "THIRD_PARTY_NOTICES.md").read_text(encoding="utf-8")
+    for pattern in ["frontend-design", "Apache License", "Changes made", AI_LOOK_DOC]:
+        if pattern not in notices:
+            errors.append(f"THIRD_PARTY_NOTICES.md: missing `{pattern}`")
+
+    weaknesses = (ROOT / "docs/weaknesses.md").read_text(encoding="utf-8")
+    if "### 13. Default AI look" not in weaknesses:
+        errors.append("docs/weaknesses.md: missing weakness #13 Default AI look")
+
+    fixtures = {
+        "examples/evals/rubric-score-3-ai-look-free-axis.json": (3, True),
+        "examples/evals/rubric-score-4-ai-look-brief-asked.json": (4, False),
+    }
+    for relative_path, (score, capped) in fixtures.items():
+        fixture = json.loads((ROOT / relative_path).read_text(encoding="utf-8"))
+        if fixture.get("expected_score") != score:
+            errors.append(f"{relative_path}: expected_score must be {score}")
+        cap = fixture.get("expected_cap", "")
+        if capped and "AI look" not in cap:
+            errors.append(f"{relative_path}: expected_cap must name the AI-look cap")
+        if not capped and cap != "No cap":
+            errors.append(f"{relative_path}: a look the brief asked for must carry `No cap`")
+
+    if errors:
+        fail("AI-look layer validation failed:\n" + "\n".join(errors))
+
+
+SHIP_GATE_REQUIRED_PATTERNS = [
+    "## Gate tiers: Floor, Reflex, Finish",
+    "### Floor — never waived",
+    "### Reflex — waived only on the record",
+    "### Finish — the rubric",
+    "Ship gate: pass | blocked | unverified",
+    "Waiver: <default> — <reason tied to the brief, the content or the audience>",
+    "Never report `pass` on missing evidence",
+    "Unverified items:",
+    "Contrast",
+    "Focus",
+    "Reduced motion",
+    "Invented facts",
+    "Broken phone layout",
+    "Hallmark 2.0 (MIT)",
+]
+
+SHIP_GATE_REFERENCE_FILES = {
+    "docs/judged-mode.md": "ship_gate",
+    ".claude/agents/web-design-judge.md": "Ship gate",
+    "docs/self-review.md": "Ship gate",
+    "docs/rendered-output-qa.md": "ship gate",
+    "docs/evals.md": "ship gate",
+    "docs/ai-look-tells.md": "Reflex",
+    "docs/sources.md": "Gate tiers",
+    "skill/metadata.yaml": "ship_gate:",
+    "scripts/run_rubric_judge.py": "compare_ship_gate",
+    "scripts/rubric_judge_oracle_agent.py": "ship_gate",
+}
+
+
+def validate_ship_gate_layer() -> None:
+    rubric = (ROOT / "docs/design-quality-rubric.md").read_text(encoding="utf-8")
+    errors: list[str] = []
+
+    for pattern in SHIP_GATE_REQUIRED_PATTERNS:
+        if pattern not in rubric:
+            errors.append(f"docs/design-quality-rubric.md: missing `{pattern}`")
+
+    for relative_path, marker in SHIP_GATE_REFERENCE_FILES.items():
+        if marker not in (ROOT / relative_path).read_text(encoding="utf-8"):
+            errors.append(f"{relative_path}: missing ship-gate wiring `{marker}`")
+
+    notices = (ROOT / "THIRD_PARTY_NOTICES.md").read_text(encoding="utf-8")
+    for pattern in ["Hallmark 2.0", "MIT License", "docs/design-quality-rubric.md"]:
+        if pattern not in notices:
+            errors.append(f"THIRD_PARTY_NOTICES.md: missing `{pattern}`")
+
+    statuses_seen: set[str] = set()
+    waived_pass = False
+    for relative_path in RUBRIC_EVAL_FIXTURES:
+        fixture = json.loads((ROOT / relative_path).read_text(encoding="utf-8"))
+        gate = fixture.get("expected_ship_gate")
+        if gate is None:
+            continue
+        status = gate.get("status")
+        if status not in {"pass", "blocked", "unverified"}:
+            errors.append(f"{relative_path}: expected_ship_gate.status must be pass | blocked | unverified")
+            continue
+        statuses_seen.add(status)
+        for key in ("floor_failures", "unverified_items", "waivers", "unwaived_reflexes"):
+            if not isinstance(gate.get(key), list):
+                errors.append(f"{relative_path}: expected_ship_gate.{key} must be a list")
+        if status == "blocked" and not gate.get("floor_failures"):
+            errors.append(f"{relative_path}: a blocked gate must name its Floor failures")
+        if status == "pass" and (gate.get("floor_failures") or gate.get("unverified_items")):
+            errors.append(f"{relative_path}: a passing gate must list no Floor failures or unverified items")
+        if status == "unverified" and (gate.get("floor_failures") or not gate.get("unverified_items")):
+            errors.append(f"{relative_path}: an unverified gate names unverified items and no Floor failures")
+        for waiver in gate.get("waivers") or []:
+            if not str(waiver).startswith("Waiver: "):
+                errors.append(f"{relative_path}: waiver must start with `Waiver: `")
+        if status == "pass" and gate.get("waivers"):
+            waived_pass = True
+
+    if statuses_seen != {"pass", "blocked", "unverified"}:
+        errors.append("Rubric fixtures must cover the pass, blocked and unverified ship gates")
+    if not waived_pass:
+        errors.append("Rubric fixtures must include a passing ship gate with recorded waivers")
+
+    if errors:
+        fail("Ship-gate layer validation failed:\n" + "\n".join(errors))
 
 
 def validate_design_quality_rubric_layer() -> None:
@@ -1638,6 +1821,8 @@ def main() -> None:
     # Content-depth checks — re-pointed to web + re-enabled in Iteration 2.
     if STRICT:
         validate_weakness_layer()
+        validate_ai_look_layer()
+        validate_ship_gate_layer()
         validate_design_quality_rubric_layer()
         validate_clarification_policy_layer()
         validate_judged_mode_layer()

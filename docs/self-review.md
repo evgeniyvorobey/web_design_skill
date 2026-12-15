@@ -78,6 +78,8 @@ Do not skip self-review to save tokens. A response that fails self-review is a r
 - Did I avoid using "premium", "clean", "modern", "delightful", or "polished" as unexplained taste words?
 - Equal-height + internal-alignment check: for any row of peer cards/tiles/columns, do they share a height *and* do their internal rows line up across siblings — title, description, and CTA each on a shared baseline (subgrid / shared row tracks) — so a title that wraps to a different number of lines doesn't shove that card's body and button out of line? Footer-only pinning (`margin-top: auto`) is not enough when titles/bodies vary in length. If one tile is intentionally emphasized, is that carried by color/border/badge/scale, not by accidental height variance?
 - Inert-page test: if this page lost its logo and brand color, would it still be distinguishable from a competitor's template? If not, flag it as inert (3/5 with an upside note), not a quiet 4/5.
+- Ship gate: did I check the five Floor items (contrast, focus, reduced motion, invented facts, broken phone layout at 390px and 320px) from *Gate tiers* in `docs/design-quality-rubric.md`, and fix every failure? Is every reflex default I kept carried by a `Waiver:` line with a reason from this brief? Did I mark sample content as sample?
+- Direction check: if the brief left any visual axis free, did I write the compact direction plan (4–6 hex colours with roles, type roles, layout sentence + ASCII first viewport, 2–3 principles) and compare it against the brief and the clusters in `docs/ai-look-tells.md` before building? Would the same plan fit a different business of the same kind? Did I record each revision in one line inside the existing rationale content? If the brief asked for a look that matches a cluster, did I follow the brief and name it as the source?
 
 ### Web platform self-checks
 - Does the design behave deliberately across the breakpoint ladder, and did I verify a 320px reflow and 200% zoom rather than pouring one layout into every width (responsive flattening)?
@@ -115,6 +117,7 @@ Do not skip self-review to save tokens. A response that fails self-review is a r
 - Are the suggested components real (native elements or named design-system components)?
 - Have I addressed what happens when the page has zero data, partial data, stale data, and full data?
 - Did I commit to one layout and specify how it adapts across breakpoints, rather than describing three possible layouts without choosing?
+- Does any free visual axis (ground, accent, type, layout form, decoration) still carry a default AI-look cluster or template chrome from `docs/ai-look-tells.md` without a reason tied to this brief?
 
 ### Mode B: Design web user flow
 - Does the flow run end-to-end from a concrete entry point to a success state?
@@ -140,6 +143,7 @@ Do not skip self-review to save tokens. A response that fails self-review is a r
 - Did I apply the web lenses where relevant — keyboard operability, Core Web Vitals, responsive-across-breakpoints, SEO & semantics, forced-colors?
 - Is severity rated 0–4 (Nielsen = frequency × impact × persistence) based on user impact, not visual taste?
 - For a rendered or visual (D1) artifact, did I check whether peer cards/tiles in a row have ragged, content-driven heights *and* whether their internal rows (title, description, CTA) fail to line up across cards (a Gestalt similarity/continuity finding), and rate it by user impact — usually cosmetic-to-minor — rather than skipping it as "just polish"? (For a D2 description-only review, do not assert heights or alignment unless they are stated.)
+- For a D1 or rendered artifact, did I report any AI-look cluster or copy tell from `docs/ai-look-tells.md` as an `observed` finding with its evidence (hex value, repeated eyebrow, badge text), rated by user impact? For D2, did I report a tell only when the description states it?
 - Did I expose both a current and a projected score, with the projection conditional, capped at 4/5 unless resilience is named, and labeled provisional for D2/D3?
 - If a Bold move is present: is its trigger met, all fields complete, and kept separate from required fixes — and did I withhold any UX-strengthening move only because it contradicts the product (if so, move it here)?
 
@@ -162,6 +166,7 @@ Do not skip self-review to save tokens. A response that fails self-review is a r
 - Is the scroll narrative ordered by visitor questions, not a feature list?
 - Are performance (LCP/INP/CLS, hero media weight) and accessibility (contrast over hero, reduced-motion, keyboard) treated as conversion factors?
 - Are conversion claims mechanisms/hypotheses, never fabricated lift percentages, and is the marketing-vs-web-app split named?
+- Did the direction check in `docs/ai-look-tells.md` run on the hero and section system, and is the copy free of interface self-description, permanent "Live"/"Verified" badges and hype phrasing?
 
 ---
 

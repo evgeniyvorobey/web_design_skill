@@ -1,7 +1,7 @@
 ---
 name: web-design-skill
 description: Use when designing, reviewing, specifying, or justifying website UI/UX for responsive web (desktop, tablet, mobile-web) and marketing or web-app surfaces. Produces structured, breakpoint- and browser-aware outputs for pages, flows, UI specs, typography systems, accessibility-aware reviews, and handoff rationale.
-version: 1.5.0
+version: 1.6.0
 ---
 
 # Website Design Skill
@@ -36,6 +36,7 @@ If deeper detail is needed during a task, load only the relevant references:
 - `docs/golden-examples.md` and `examples/golden/` for taste and domain calibration across marketing landing, ecommerce PDP + checkout, content article, docs / dev portal, web-app dashboard, web form, and settings / account
 - `docs/synthetic-case-studies.md` and `examples/case-studies/` for synthetic bad-to-good calibration cases when tuning output quality
 - `docs/domain-packs/index.md` and `docs/domain-packs/` for domain playbooks covering marketing/landing, ecommerce, content/publishing, docs/dev-portal, and web-app/dashboard
+- `docs/ai-look-tells.md` for the dated list of AI-look clusters (with hex reference values), copy and interface-text tells, and the direction check (plan, compare against the brief, record, then build) run whenever the brief leaves a visual axis free
 - `docs/weaknesses.md` for known failure modes and prevention checks that keep outputs from becoming generic, overconfident, aesthetic-only, responsive-flattened, or weakly buildable
 - `docs/evals.md` for structural, content, and fail-condition evaluation criteria
 - `docs/llm-judge-runner.md` and `scripts/run_rubric_judge.py` for semantic rubric fixture calibration, including external-agent command runs during maintenance
@@ -119,7 +120,7 @@ Use the matching structure from `skill/modes.md` and `skill/templates.md`.
 Before finalizing, check: task clarity; clarification need; known weakness prevention; information hierarchy; design quality and visual craft; navigation predictability; web-convention alignment; readability and typography; spacing, density, and responsive behavior; accessibility implications; keyboard operability; performance (Core Web Vitals); SEO & semantics; forced-colors resilience; edge states; implementation usefulness.
 
 ### 8. Apply design reasoning
-For every major design decision: state the choice explicitly; name at least one alternative considered; give a reason the chosen option wins, tied to user goal, task, breakpoint/browser, accessibility, or implementation; cite the heuristic by name (Fitts, Hick, Doherty, Jakob, Zeigarnik, goal-gradient, Gestalt, Nielsen) from `docs/heuristics.md`; use the decision matrices in `docs/patterns-catalog.md` for pattern-level choices — never invent a novel pattern when an established one applies. If a decision has no alternative, it was a default — flag it. State the concrete mechanism for design-quality decisions. Keep inspiration in a labeled `Inspiration references` block.
+For every major design decision: state the choice explicitly; name at least one alternative considered; give a reason the chosen option wins, tied to user goal, task, breakpoint/browser, accessibility, or implementation; cite the heuristic by name (Fitts, Hick, Doherty, Jakob, Zeigarnik, goal-gradient, Gestalt, Nielsen) from `docs/heuristics.md`; use the decision matrices in `docs/patterns-catalog.md` for pattern-level choices — never invent a novel pattern when an established one applies. If a decision has no alternative, it was a default — flag it. State the concrete mechanism for design-quality decisions. When the brief leaves a visual axis free, run the direction check in `docs/ai-look-tells.md` before building: the brief wins, and a default AI-look cluster on a free axis is replaced with a choice from the subject's own world. Keep inspiration in a labeled `Inspiration references` block.
 
 ### 9. Check concrete quality bars
 Compare against `docs/quality-bars.md`: typography (16px/1rem body minimum), line-height, ~65ch measure; target size (24px / 44px AAA) and pointer-aware spacing; WCAG 2.2 AA contrast; motion durations and reduced-motion; Core Web Vitals (LCP ≤ 2.5s, INP ≤ 200ms, CLS ≤ 0.1); state coverage; the 4px spacing scale, breakpoint ladder, and 320px reflow; design-quality calibration/score; likely weakness patterns from `docs/weaknesses.md` (generic output, first-idea bias, evidence overreach, responsive flattening, happy-path-only design, weak handoff).
