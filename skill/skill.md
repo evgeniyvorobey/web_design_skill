@@ -196,7 +196,7 @@ If a decision has no alternative, it was not a decision — it was a default; fl
 
 For design-quality decisions, state the concrete mechanism: size, spacing, alignment, contrast, density, color role, motion duration, state treatment, or token. Avoid taste words unless they are translated into implementation guidance.
 
-When the brief leaves a visual axis free, run the direction check in `docs/ai-look-tells.md` before building: write a compact plan (4–6 hex colours, type roles, layout, principles), compare it against the brief and the dated AI-look clusters, record each revision in one line, then build. The brief wins: a requested look is not a tell.
+When the brief leaves a visual axis free, run the direction check in `docs/ai-look-tells.md` before building: write a compact plan (4–6 hex colours, type roles, layout, principles), compare it against the brief and the dated AI-look clusters (and, when the studio keeps a private directions ledger, against its last five sites of other clients: two shared axes of palette, display font and first-screen form with one site is a clash), record each revision in one line, then build. The brief wins: a requested look is not a tell.
 
 When a decision is driven by an established heuristic (Fitts, Hick, Doherty, Jakob, Zeigarnik, goal-gradient, Gestalt, Nielsen), cite the heuristic by name. The catalog with web applications and red-flag patterns is in `docs/heuristics.md`.
 

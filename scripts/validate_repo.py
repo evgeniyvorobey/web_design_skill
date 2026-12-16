@@ -880,6 +880,8 @@ AI_LOOK_REQUIRED_PATTERNS = [
     "Second-order defaults",
     "Direction check",
     "Similar-brief test",
+    "Studio directions ledger",
+    "last **five** sites of other clients",
     "Over-correction guard",
     "Apache License 2.0",
 ]
