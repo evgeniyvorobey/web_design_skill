@@ -69,6 +69,20 @@ For every free axis, ask:
 2. **Similar-brief test:** would I produce the same plan for a different business of the same kind (another bakery, another salon)? If yes, the plan is generic on that axis. Take the replacement from the subject's own world: its materials, signage, tools, place, trade vocabulary.
 3. Is there one owned asset or signature moment (the inert-page test in [`design-quality.md`](design-quality.md))? If not, add one before building.
 
+### Studio directions ledger (when the studio keeps one)
+
+The steps above compare the plan with the brief. A studio that ships many sites also needs to know that the new site does not repeat its own last ones. If the studio keeps a directions ledger, compare the plan with it here, before Step 3. The ledger and its check live in the studio's private repository, never in this skill, because they hold client names. Without a ledger, skip this step and say nothing.
+
+The comparison contract, so any ledger gives the same answer:
+
+- **Records:** one record per shipped site: client, ship date, palette (ground, ink, action, optional accent, as hex), display and body fonts, first-screen form from a fixed list (full-bleed photo, split text and media, type only, band headline, product hero, video, collage grid, map first, list first, form first, other).
+- **Window:** the last **five** sites of other clients. Earlier work for the same client shares its brand on purpose and does not count.
+- **Axes:** palette (near ground and a near hued action or accent colour; neutral greys and near-blacks do not count), display font, first-screen form.
+- **Verdict:** one shared axis with a prior site is allowed. Two or more shared axes with one prior site is a **clash**. Revise a clash like a cluster hit, from the subject's own world, or keep it with `Waiver: <axis> vs <record-id> — <reason tied to the brief>`.
+- **Record:** add the result to the Step 3 line, for example `Ledger: pass, palette shared with one prior site.` After the site ships, add its final values (from the code, not the plan) to the ledger.
+
+The ledger only rejects a repeat. It does not choose a direction; Step 2 and the brief do.
+
 ### Step 3 — Record what changed
 
 Write one line per revision: what changed and why. Put the lines inside the existing `Rationale for major choices` / `Alternatives considered` content (Mode A), `Key decision tradeoffs` (Mode C) or `Design quality calibration` (Mode G). Do not add a new required section; the output contract is unchanged.

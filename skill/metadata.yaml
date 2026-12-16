@@ -271,8 +271,10 @@ ai_look_tells:
   direction_check:
     - plan 4-6 hex colours, type roles, layout sentence with ASCII first viewport, 2-3 principles
     - compare against the brief, the clusters, and a similar brief
+    - when the studio keeps a private directions ledger, compare with its last five sites of other clients (palette, display font, first-screen form; two shared axes with one site is a clash)
     - record each revision in one line inside existing rationale content
     - build from the revised plan
+  directions_ledger: contract only; records and check code live in the studio's private repository
   score_effect: context_and_brand_fit at most 3 and a 3/5 cap for an unreasoned cluster on a free axis
   attribution: THIRD_PARTY_NOTICES.md (Anthropic frontend-design, Apache-2.0)
 inspiration_sources:

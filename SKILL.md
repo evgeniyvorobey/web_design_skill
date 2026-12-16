@@ -36,7 +36,7 @@ If deeper detail is needed during a task, load only the relevant references:
 - `docs/golden-examples.md` and `examples/golden/` for taste and domain calibration across marketing landing, ecommerce PDP + checkout, content article, docs / dev portal, web-app dashboard, web form, and settings / account
 - `docs/synthetic-case-studies.md` and `examples/case-studies/` for synthetic bad-to-good calibration cases when tuning output quality
 - `docs/domain-packs/index.md` and `docs/domain-packs/` for domain playbooks covering marketing/landing, ecommerce, content/publishing, docs/dev-portal, and web-app/dashboard
-- `docs/ai-look-tells.md` for the dated list of AI-look clusters (with hex reference values), copy and interface-text tells, and the direction check (plan, compare against the brief, record, then build) run whenever the brief leaves a visual axis free
+- `docs/ai-look-tells.md` for the dated list of AI-look clusters (with hex reference values), copy and interface-text tells, and the direction check (plan, compare against the brief and, when the studio keeps one, its private directions ledger of the last five sites, record, then build) run whenever the brief leaves a visual axis free
 - `docs/weaknesses.md` for known failure modes and prevention checks that keep outputs from becoming generic, overconfident, aesthetic-only, responsive-flattened, or weakly buildable
 - `docs/evals.md` for structural, content, and fail-condition evaluation criteria
 - `docs/llm-judge-runner.md` and `scripts/run_rubric_judge.py` for semantic rubric fixture calibration, including external-agent command runs during maintenance
