@@ -30,7 +30,8 @@ A December 2026 review of public design skills found that this skill names proce
 - `examples/evals/pairwise/`: two pair fixtures — `bakery-direction` (same content; A uses AI-look cluster 1 and template chrome, B takes its direction from the brief; B better, both pass the Floor) and `salon-contrast` (B's body text #A3A3A3 is 2.52:1; A better, B blocked).
 - `docs/judged-mode.md` *Judges and pairwise comparison*: the three judges with independence, cost and what leaves the machine (B: Sonnet subagent; A: Codex; C: owner), combinable; the skill does not choose. `docs/llm-judge-runner.md`: *Blind requests*, *Matching a live judge*, *Pairwise protocol*, *Judge adapters*.
 
-### Fixed — Leaks and over-strict matching in the rubric judge runner
+### Fixed — Judge runner leaks, matching and gate handling
+- PR review: `judge_pair.py` no longer lets a contradictory judge output pass a side. A listed Floor failure always means `blocked`, and a missing or unknown gate status means `unverified`, with a warning in the result. `judge_packet.py` now finds `<link rel="stylesheet">` in any attribute order, so `href`-first links no longer leave the packet without CSS. New `scripts/judge_selftest.py` covers both, in CI and in `validate_release.py`.
 - Request ids were the fixture ids, which carry the expected score (`rubric-score-3-...`); they are now opaque (`case-<hash>`), and outputs may use either id.
 - The judge prompt embedded `docs/evals.md` with the fixture list (fixture → expected score) and the rubric's *Eval calibration pack*; both are now stripped from the prompt.
 - Requests carried the `expected` answer to every judge command; it is now added only with `--include-expected`, for the oracle self-test (CI, `validate_release.py` and docs updated).

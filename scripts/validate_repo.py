@@ -121,6 +121,7 @@ REQUIRED_FILES = [
     "scripts/rendered_qa.py",
     "scripts/judge_packet.py",
     "scripts/judge_pair.py",
+    "scripts/judge_selftest.py",
     "scripts/owner_pair_review.py",
     "scripts/judges/codex_judge.py",
     "examples/evals/pairwise/bakery-direction/brief.md",
