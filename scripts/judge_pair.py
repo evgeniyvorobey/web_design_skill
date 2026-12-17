@@ -207,6 +207,29 @@ def side_of(choice: str, order: str) -> str:
     return "tie"
 
 
+GATE_STATUSES = ("pass", "blocked", "unverified")
+
+
+def normalize_gate(entry: Any) -> tuple[dict[str, Any], list[str]]:
+    """Read one side's gate from a judge output; never let a contradiction pass.
+
+    A listed Floor failure always means blocked. A missing or unknown status
+    means unverified, never pass.
+    """
+    notes: list[str] = []
+    entry = entry if isinstance(entry, dict) else {}
+    raw = entry.get("floor_failures") or []
+    failures = [str(item).strip() for item in (raw if isinstance(raw, list) else [raw]) if str(item).strip()]
+    status = str(entry.get("status", "")).strip().lower()
+    if status not in GATE_STATUSES:
+        notes.append(f"gate status {entry.get('status')!r} is not pass | blocked | unverified; read as unverified")
+        status = "unverified"
+    if failures and status != "blocked":
+        notes.append(f"gate status {status!r} contradicts {len(failures)} Floor failure(s); read as blocked")
+        status = "blocked"
+    return {"status": status, "floor_failures": failures}, notes
+
+
 def resolve(key: dict[str, Any], outputs: dict[str, dict[str, Any]]) -> dict[str, Any]:
     runs, sides_gate = [], {"A": [], "B": []}
     dimension_votes: dict[str, list[str]] = {dimension: [] for dimension in DIMENSIONS}
@@ -231,11 +254,9 @@ def resolve(key: dict[str, Any], outputs: dict[str, dict[str, Any]]) -> dict[str
                 dimension_votes[dimension].append(side_of(str(choice).lower(), order))
         gate = judgement.get("ship_gate") or {}
         for position, side in (("first", order[0]), ("second", order[1])):
-            entry = gate.get(position) or {}
-            sides_gate[side].append(
-                {"status": str(entry.get("status", "unverified")).lower(),
-                 "floor_failures": list(entry.get("floor_failures") or [])}
-            )
+            entry, notes = normalize_gate(gate.get(position))
+            sides_gate[side].append(entry)
+            warnings.extend(f"{order} {position}: {note}" for note in notes)
         reasons.extend(f"[{order}] {reason}" for reason in judgement.get("reasons") or [])
 
     picks = {run["preferred_side"] for run in runs}
@@ -245,7 +266,7 @@ def resolve(key: dict[str, Any], outputs: dict[str, dict[str, Any]]) -> dict[str
     def merged_gate(entries: list[dict[str, Any]]) -> dict[str, Any]:
         statuses = [entry["status"] for entry in entries]
         # Conservative: one run that sees a Floor failure blocks the side.
-        status = "blocked" if "blocked" in statuses else ("unverified" if "unverified" in statuses else "pass")
+        status = "blocked" if "blocked" in statuses else ("pass" if statuses and set(statuses) == {"pass"} else "unverified")
         failures = sorted({failure for entry in entries for failure in entry["floor_failures"]})
         return {"status": status, "floor_failures": failures, "runs_blocked": statuses.count("blocked")}
 

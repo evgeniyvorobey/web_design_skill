@@ -245,6 +245,10 @@ def run_release_checks() -> None:
             oracle_command,
         ],
     )
+    run_step(
+        "Judge script unit checks (stylesheet links, gate normalization)",
+        [sys.executable, "scripts/judge_selftest.py"],
+    )
 
 
 def parse_args() -> argparse.Namespace:

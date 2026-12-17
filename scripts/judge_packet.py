@@ -68,9 +68,23 @@ def launch(playwright):
         return playwright.chromium.launch(channel="chrome")
 
 
+LINK_TAG = re.compile(r"<link\b[^>]*>", re.I)
+TAG_ATTR = re.compile(r"""([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))""")
+
+
+def stylesheet_hrefs(html: str) -> list[str]:
+    """hrefs of <link rel="stylesheet"> tags, whatever the attribute order."""
+    hrefs = []
+    for tag in LINK_TAG.findall(html):
+        attrs = {m.group(1).lower(): next(v for v in m.group(2, 3, 4) if v is not None) for m in TAG_ATTR.finditer(tag)}
+        if "stylesheet" in attrs.get("rel", "").lower().split() and attrs.get("href"):
+            hrefs.append(attrs["href"])
+    return hrefs
+
+
 def local_css(html_path: Path, html: str) -> str:
     parts = []
-    for href in re.findall(r'<link[^>]+rel=["\']?stylesheet["\']?[^>]*href=["\']([^"\']+)', html, re.I):
+    for href in stylesheet_hrefs(html):
         if re.match(r"^[a-z]+:", href) or href.startswith("//"):
             continue
         css_path = (html_path.parent / href.split("?")[0]).resolve()

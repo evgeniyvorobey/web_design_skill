@@ -32,5 +32,8 @@ jobs:
       - name: Validate pairwise judge protocol (order swap, oracle)
         run: python3 scripts/judge_pair.py --all-fixtures --code-only --include-expected --judge-command "python3 scripts/rubric_judge_oracle_agent.py"
 
+      - name: Judge script unit checks
+        run: python3 scripts/judge_selftest.py
+
       - name: Validate Codex judge adapter (dry run, no network)
         run: python3 scripts/run_rubric_judge.py --export-jsonl /tmp/rubric-requests.jsonl && python3 scripts/judges/codex_judge.py --dry-run < /tmp/rubric-requests.jsonl

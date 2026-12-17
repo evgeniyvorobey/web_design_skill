@@ -154,7 +154,7 @@ A judge must not see the answer it is graded against.
 
 - Request: `judge-pair-request/v1` — `id`, `messages`, and `images` (`label`, `path`) for the first and the second version at 390px and 1440px.
 - Output: `{"id", "judge": {"preferred": "first|second|tie", "confidence", "dimension_preferences", "ship_gate": {"first", "second"}, "reasons"}}`.
-- Each pair runs in both orders. The result `judge-pair-result/v1` has `verdict` A, B or tie, `consistent`, per-dimension preferences that agree in both orders, and a ship gate per side.
+- Each pair runs in both orders. The result `judge-pair-result/v1` has `verdict` A, B or tie, `consistent`, per-dimension preferences that agree in both orders, and a ship gate per side. The side gate is conservative: one blocking run blocks the side, `pass` needs a pass in every run, a listed Floor failure always reads as `blocked`, and a missing or unknown status reads as `unverified`; each correction adds a warning.
 - The same process contract as above: stdin JSONL, stdout JSONL, non-zero exit on failure. `scripts/rubric_judge_oracle_agent.py` answers both request types.
 
 ```bash
